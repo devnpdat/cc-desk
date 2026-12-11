@@ -69,6 +69,14 @@ python3 -m unittest discover -s tests
 
 Integration tests use stdlib `unittest` only, covering the app, pipelines, evals, sandbox, push, tracing and UI checks.
 
+## Contributing
+
+Contributions are welcome. Open an issue to discuss an idea or report a bug, or send a pull request. Please keep the "stdlib only" rule and run the tests before submitting.
+
 ## Status
 
-This is a personal tool I use every day on macOS, published as a portfolio project. Expect rough edges. Issues and ideas are welcome.
+This is a personal tool I use every day on macOS. Expect rough edges.
+
+## License
+
+[MIT](LICENSE) © Nguyen Phu Dat
