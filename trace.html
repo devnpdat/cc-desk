@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🔍 Trace · CC Desk</title>
+<style>
+:root{--bg:#f6f5f1;--panel:#fff;--line:#e4e2db;--text:#1f1e1b;--muted:#7a776f;--accent:#c4613f;--ok:#2f8a4c;--err:#b3261e;--warn:#b7791f}
+@media (prefers-color-scheme: dark){:root{--bg:#1a1a19;--panel:#222221;--line:#353532;--text:#ecebe6;--muted:#9b998f;--accent:#d97757;--ok:#5cc27a;--err:#f2b8b5;--warn:#e3b341}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:2}
+header b{font-size:16px}.grow{flex:1}.muted{color:var(--muted)}
+button{font:inherit;padding:5px 11px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+input,select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--text)}
+main{padding:14px;max-width:1300px;margin:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.tile b{display:block;font-size:18px}.tile span{font-size:12px;color:var(--muted)}
+.advice{border:2px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.advice li{margin:3px 0}
+.bars{display:flex;align-items:flex-end;gap:1px;height:140px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.bar{flex:0 0 6px;min-height:1px;background:var(--accent);opacity:.85;cursor:pointer}.bar:hover{opacity:1;outline:1px solid var(--text)}
+.bar.sel{background:var(--warn)}
+#tip{font-size:12.5px;min-height:20px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{cursor:pointer;color:var(--muted);white-space:nowrap}td.n{text-align:right;font-variant-numeric:tabular-nums}
+td.s{word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style></head><body>
+<header><b>🔍 Trace phiên</b><span class="muted" id="sum"></span><span class="grow"></span><a href="/" class="muted">← CC Desk</a></header>
+<main>
+ <div class="card"><div class="row"><input id="sid" placeholder="session id" size="40" spellcheck="false"><button class="primary" id="go">Xem</button><span class="muted" id="err"></span></div></div>
+ <div id="out"></div>
+</main>
+<script>
+const TOKEN = "__TOKEN__";
+const H = {"X-Token": TOKEN, "Content-Type": "application/json"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: H, body: JSON.stringify(body)} : {headers: H});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error || r.status);
+  return j;
+}
+const fmt = n => Number(n || 0).toLocaleString("vi-VN");
+const dur = s => s < 60 ? Math.round(s) + "s" : s < 3600 ? Math.round(s / 60) + "p" : (s / 3600).toFixed(1) + "h";
+let T = null, sortKey = "i", sortDir = 1, toolFilter = "";
+
+$("#sid").value = new URLSearchParams(location.search).get("sid") || "";
+$("#go").onclick = () => { history.replaceState(null, "", "?sid=" + encodeURIComponent($("#sid").value.trim())); load(); };
+$("#sid").onkeydown = e => { if (e.key === "Enter") $("#go").click(); };
+
+async function load() {
+  const sid = $("#sid").value.trim();
+  $("#err").textContent = "";
+  if (!sid) return;
+  try { T = await api("/api/trace?sid=" + encodeURIComponent(sid)); }
+  catch (e) { $("#err").textContent = "⚠ " + e.message; $("#out").innerHTML = ""; return; }
+  toolFilter = ""; render();
+}
+
+function render() {
+  const t = T.totals;
+  $("#sum").textContent = (T.model || "") + " · " + T.session_id.slice(0, 8);
+  const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
+  const tools = [...new Set(T.steps.map(s => s.tool))].sort();
+  $("#out").innerHTML = `
+   <div class="card"><div class="tiles">${tile(fmt(t.steps), "bước")}${tile(fmt(t.in_tokens), "token vào")}${tile(fmt(t.out_tokens), "token ra")}
+     ${tile(fmt(t.cache_read), "cache read")}${tile(dur(t.active_s ?? t.duration_s), "thời gian làm")}${tile(t.compactions, "compaction")}${tile(fmt(t.avg_context), "ngữ cảnh TB")}</div></div>
+   ${T.advice.length ? `<div class="card advice"><h3>💡 Lời khuyên</h3><ul>${T.advice.map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>` : ""}
+   <div class="card"><h3>Token vào theo bước</h3><div class="bars" id="bars"></div><div id="tip" class="muted">Rê chuột lên cột để xem.</div></div>
+   <div class="card"><h3>Theo tool</h3><table><tr><th>Tool</th><th>Số lần</th><th>Ký tự kết quả</th><th>Token vào</th></tr>
+     ${T.by_tool.map(b => `<tr><td>${esc(b.tool)}</td><td class="n">${fmt(b.count)}</td><td class="n">${fmt(b.result_chars)}</td><td class="n">${fmt(b.in_tokens)}</td></tr>`).join("")}</table></div>
+   <div class="card"><div class="row"><h3 style="margin:0">Các bước</h3><select id="tf"><option value="">Mọi tool</option>${tools.map(x => `<option ${x === toolFilter ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
+     <div id="steps"></div></div>`;
+  $("#tf").onchange = e => { toolFilter = e.target.value; renderSteps(); };
+  const max = Math.max(1, ...T.steps.map(s => s.in_tokens));
+  $("#bars").innerHTML = T.steps.map(s => `<div class="bar" data-i="${s.i}" style="height:${Math.max(1, s.in_tokens / max * 100)}%"></div>`).join("");
+  document.querySelectorAll(".bar").forEach(b => b.onmouseenter = () => {
+    const s = T.steps[b.dataset.i - 1];
+    $("#tip").textContent = `#${s.i} ${s.tool} · vào ${fmt(s.in_tokens)} · ra ${fmt(s.out_tokens)} · kq ${fmt(s.result_chars)} ký tự · ${s.summary}`;
+  });
+  renderSteps();
+}
+
+const COLS = [["i", "#"], ["dt_s", "dt (s)"], ["tool", "Tool"], ["in_tokens", "Vào"], ["cache_read", "Cache"], ["out_tokens", "Ra"], ["result_chars", "Kết quả"], ["summary", "Tóm tắt"]];
+function renderSteps() {
+  let rows = T.steps.filter(s => !toolFilter || s.tool === toolFilter);
+  rows = rows.slice().sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : a[sortKey] < b[sortKey] ? -1 : 0) * sortDir);
+  $("#steps").innerHTML = `<table><tr>${COLS.map(([k, l]) => `<th data-k="${k}">${l}${k === sortKey ? (sortDir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr>
+    ${rows.map(s => `<tr><td class="n">${s.i}</td><td class="n">${s.dt_s}</td><td>${esc(s.tool)}</td><td class="n">${fmt(s.in_tokens)}</td><td class="n">${fmt(s.cache_read)}</td>
+      <td class="n">${fmt(s.out_tokens)}</td><td class="n">${fmt(s.result_chars)}</td><td class="s">${esc(s.summary)}</td></tr>`).join("")}</table>`;
+  document.querySelectorAll("#steps th").forEach(th => th.onclick = () => {
+    sortDir = sortKey === th.dataset.k ? -sortDir : 1; sortKey = th.dataset.k; renderSteps();
+  });
+}
+load();
+</script></body></html>

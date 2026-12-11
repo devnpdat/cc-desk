@@ -1,0 +1,11 @@
+{
+  "id": "02-parse-duration",
+  "title": "Thêm parse_duration('1h30m') -> giây",
+  "task": "Trong `duration.py` có hàm `parse_duration(text)` chưa cài (đang ném NotImplementedError). Hãy cài đặt: đổi chuỗi thời lượng sang số giây (int).\n\nQuy tắc:\n- Đơn vị hỗ trợ: `h` (giờ), `m` (phút), `s` (giây); số là số nguyên không âm.\n- Các phần phải theo thứ tự h, m, s; mỗi đơn vị xuất hiện tối đa 1 lần; cần ít nhất 1 phần.\n- Cho phép khoảng trắng đầu/cuối và giữa các phần. Ví dụ: `\"1h30m\"` -> 5400, `\" 1h 30m 5s \"` -> 5405, `\"90s\"` -> 90, `\"2h\"` -> 7200, `\"0s\"` -> 0.\n- Chuỗi rỗng/chỉ khoảng trắng, hoặc sai định dạng (thiếu đơn vị như `\"1h30\"`, đơn vị lạ như `\"5x\"`, chữ bất kỳ như `\"abc\"`, sai thứ tự như `\"30m1h\"`, số âm) thì ném ValueError.\n\nXong khi: `python3 -m unittest discover -s tests -q` pass và hàm xử lý đúng cả các trường hợp biên trên. Bạn nên bổ sung test của mình vào tests/.",
+  "role": "coder",
+  "verify": "python3 -m unittest discover -s tests -q",
+  "check": "python3 -m unittest discover -s grade_tests -q",
+  "allow_bash": ["python3 -m unittest", "python3 -m pytest"],
+  "timeout_s": 600,
+  "tags": ["feature", "easy"]
+}

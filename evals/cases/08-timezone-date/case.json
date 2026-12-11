@@ -1,0 +1,11 @@
+{
+  "id": "08-timezone-date",
+  "title": "today_vn dùng giờ máy: sai với giờ Việt Nam, cần tiêm now",
+  "task": "`vntime.py` có `today_vn()` trả ngày hôm nay nhưng đang dùng `date.today()`, tức giờ của máy chạy. Server chạy UTC nên từ 00:00 đến 07:00 giờ VN hàm vẫn trả ngày hôm trước.\n\nViệc cần làm: sửa `today_vn` để luôn trả ngày theo múi giờ `Asia/Ho_Chi_Minh` (dùng `zoneinfo` của thư viện chuẩn, không cộng cứng 7 giờ). Thêm tham số tuỳ chọn `now=None`: đây là một `datetime` có tzinfo (múi giờ bất kỳ) được tiêm vào để test; nếu có thì quy đổi sang giờ VN rồi lấy ngày; nếu None thì lấy thời điểm hiện tại. Kết quả là `datetime.date` thường.\n\nVí dụ: `today_vn(datetime(2026, 12, 3, 18, 0, tzinfo=timezone.utc))` -> `date(2026, 12, 4)`; 16:59:59 UTC cùng ngày vẫn là ngày 3, 17:00:00 UTC là ngày 4.\n\nXong khi: `python3 -m unittest discover -s tests -q` pass và các trường hợp biên (sát 17:00 UTC, qua năm mới, `now` ở múi giờ khác) trả đúng ngày. Nên thêm test của bạn vào tests/.",
+  "role": "coder",
+  "verify": "python3 -m unittest discover -s tests -q",
+  "check": "python3 -m unittest discover -s grade_tests -q",
+  "allow_bash": ["python3 -m unittest", "python3 -m pytest"],
+  "timeout_s": 600,
+  "tags": ["bugfix", "datetime"]
+}

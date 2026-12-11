@@ -1,0 +1,20 @@
+# cấu hình + dữ liệu cá nhân
+config.json
+.account-usage.json
+.usage-log.jsonl
+.init-cache.json
+.ccdesk/
+.claude/settings.local.json
+tts-out/
+scripts/meeting/models/
+*.log
+*.mp3
+*.mp4
+*.wav
+# python
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+.DS_Store

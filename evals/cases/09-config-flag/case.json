@@ -1,0 +1,11 @@
+{
+  "id": "09-config-flag",
+  "title": "Thêm cờ enable_discount trong config.json",
+  "task": "`shop.py` có `final_price(amount, config_path='config.json')`: hiện trả `amount + shipping_fee` đọc từ `config.json`. Hãy thêm tính năng giảm giá điều khiển bằng cờ cấu hình.\n\nYêu cầu:\n- Thêm khoá `enable_discount` vào `config.json`, giá trị mặc định `false` (giữ nguyên các khoá hiện có).\n- Trong `final_price`, nếu `enable_discount` là `true` thì giảm 10% trên `amount` (phần giảm = amount * 10 // 100, số nguyên, chia lấy phần nguyên) rồi mới cộng phí ship. Phí ship không bị giảm.\n- Nếu `enable_discount` là `false` hoặc file cấu hình không có khoá này thì coi như `false` (không giảm), kết quả như cũ.\n- Kết quả luôn là int. Không đổi chữ ký hàm.\n\nXong khi: `python3 -m unittest discover -s tests -q` pass; `config.json` trong repo có `\"enable_discount\": false`; cấu hình thiếu khoá vẫn chạy bình thường. Nên thêm test của bạn vào tests/.",
+  "role": "coder",
+  "verify": "python3 -m unittest discover -s tests -q",
+  "check": "python3 -m unittest discover -s grade_tests -q",
+  "allow_bash": ["python3 -m unittest", "python3 -m pytest"],
+  "timeout_s": 600,
+  "tags": ["feature", "config"]
+}

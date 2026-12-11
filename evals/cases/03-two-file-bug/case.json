@@ -1,0 +1,11 @@
+{
+  "id": "03-two-file-bug",
+  "title": "Bug biểu hiện ở report.py nhưng gốc nằm ở settings.py",
+  "task": "Repo nhỏ gồm `settings.py` (tuỳ chọn mặc định) và `report.py` (`build_report(overrides=None)` dựng dòng tiêu đề báo cáo từ tuỳ chọn mặc định cộng với `overrides`).\n\nTriệu chứng: sau khi gọi `build_report({'title': 'X', 'limit': 1})`, lần gọi tiếp theo `build_report()` (không truyền gì) vẫn trả tiêu đề 'X' và limit=1 thay vì giá trị mặc định 'Report (limit=10)'. Mỗi lần gọi phải độc lập với các lần trước.\n\nViệc cần làm: tìm nguyên nhân gốc (đọc cả hai file) và sửa. `default_options()` vẫn phải trả dict có các khoá title/limit/tags với giá trị mặc định; định dạng chuỗi của build_report giữ nguyên.\n\nXong khi: `python3 -m unittest discover -s tests -q` pass và các lần gọi liên tiếp không ảnh hưởng nhau.",
+  "role": "coder",
+  "verify": "python3 -m unittest discover -s tests -q",
+  "check": "python3 -m unittest discover -s grade_tests -q",
+  "allow_bash": ["python3 -m unittest", "python3 -m pytest"],
+  "timeout_s": 600,
+  "tags": ["bugfix", "multi-file"]
+}

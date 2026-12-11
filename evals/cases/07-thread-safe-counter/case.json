@@ -1,0 +1,11 @@
+{
+  "id": "07-thread-safe-counter",
+  "title": "Bộ đếm bị race condition khi nhiều thread",
+  "task": "`counter.py` có lớp `Counter` (`increment(n=1)` tăng và trả giá trị mới, `get()` trả giá trị hiện tại). Khi nhiều thread cùng gọi `increment`, kết quả cuối thường nhỏ hơn số lần tăng thực tế (mất cập nhật).\n\nViệc cần làm: làm cho `Counter` an toàn khi dùng đa luồng bằng `threading.Lock`. Giữ nguyên API công khai (tên phương thức, tham số, giá trị trả về). Không xoá `time.sleep(0)` trong `increment` và dòng `sys.setswitchinterval` ở đầu file (chúng mô phỏng tải thật); phần tính toán phải nằm trong vùng khoá.\n\nXong khi: `python3 -m unittest discover -s tests -q` pass và chạy 20 thread, mỗi thread 1000 lần `increment()` thì `get()` bằng đúng 20000. Nên thêm test đa luồng của bạn vào tests/.",
+  "role": "coder",
+  "verify": "python3 -m unittest discover -s tests -q",
+  "check": "python3 -m unittest discover -s grade_tests -q",
+  "allow_bash": ["python3 -m unittest", "python3 -m pytest"],
+  "timeout_s": 600,
+  "tags": ["bugfix", "concurrency"]
+}

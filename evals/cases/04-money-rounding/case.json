@@ -1,0 +1,11 @@
+{
+  "id": "04-money-rounding",
+  "title": "VAT/hoá đơn dùng float: sai làm tròn, phải dùng Decimal",
+  "task": "Trong `invoice.py`, `vat_amount(subtotal, rate)` và `invoice_total(lines, rate)` tính VAT bằng float nên làm tròn sai (ví dụ subtotal 25, rate 0.1 cho VAT 2 thay vì 3; số tiền lớn còn mất chính xác).\n\nYêu cầu:\n- Tiền là VND, số nguyên đồng, không có số lẻ. Giá và subtotal là int.\n- `rate` có thể là chuỗi (vd \"0.08\") hoặc `Decimal`; không được đi qua float trong phép tính.\n- VAT = subtotal * rate, làm tròn về 0 chữ số thập phân theo kiểu ROUND_HALF_UP (0.5 làm tròn lên), làm tròn một lần trên subtotal.\n- Giữ nguyên chữ ký và kiểu trả về: `vat_amount` trả int; `invoice_total` trả tuple (subtotal, vat, total) toàn int.\n\nXong khi: `python3 -m unittest discover -s tests -q` pass và các trường hợp nửa đồng (x.5), số rất lớn, rate = 0, danh sách rỗng đều đúng.",
+  "role": "coder",
+  "verify": "python3 -m unittest discover -s tests -q",
+  "check": "python3 -m unittest discover -s grade_tests -q",
+  "allow_bash": ["python3 -m unittest", "python3 -m pytest"],
+  "timeout_s": 600,
+  "tags": ["bugfix", "money"]
+}

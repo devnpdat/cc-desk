@@ -1,0 +1,44 @@
+#!/bin/zsh
+# meeting start [tên] | stop | resume | status | tail [n]
+# Ghi 2 luồng: mic (input mặc định) + tiếng app Webex (Core Audio Process Tap) -> đoạn 2' -> whisper.cpp local -> transcript.md
+H=${0:A:h}; ROOT=${MEETING_ROOT:-~/meetings}; CUR=$ROOT/.current; SEG=120
+supervise() { # $1=stream $2=dir $3=run-id — chạy lại khi chết; thoát khi .running không còn đúng run-id của mình
+  local s=$1 d=$2 id=$3 rc
+  while [[ "$(cat $d/.running 2>/dev/null)" == $id ]]; do
+    if [[ $s == mic ]]; then
+      ffmpeg -hide_banner -loglevel error -f avfoundation -i ":default" -ac 1 -ar 16000 \
+        -f segment -segment_time $SEG -segment_atclocktime 1 -strftime 1 $d/mic_%Y%m%d-%H%M%S.wav; rc=$?
+    else
+      $H/apptap 2>>$d/app.log | ffmpeg -hide_banner -loglevel error -f f32le -ar 48000 -ac 2 -i - -ac 1 -ar 16000 \
+        -f segment -segment_time $SEG -segment_atclocktime 1 -strftime 1 $d/app_%Y%m%d-%H%M%S.wav; rc=$pipestatus[1]
+    fi
+    [[ "$(cat $d/.running 2>/dev/null)" == $id ]] || break
+    echo "$(date +%T) $s dừng (code $rc), chạy lại" >> $d/supervise.log
+    [[ $rc == 2 || $rc == 12 ]] && sleep 5 || sleep 1     # 2 = Webex chưa mở, 12 = Webex không phát tiếng
+  done
+}
+launch() { local d=$1 id=$$-$RANDOM; echo $id > $d/.running; echo $d > $CUR
+  (supervise mic $d $id &); (supervise app $d $id &)
+  nohup python3 -I $H/transcribe.py $d >> $d/transcribe.log 2>&1 & echo $! > $d/.transcriber; }
+case $1 in
+start)
+  [[ -f $CUR ]] && { echo "Đang ghi: $(cat $CUR). Chạy 'meeting stop' trước."; exit 1; }
+  d=$ROOT/$(date +%Y-%m-%d_%H%M)${2:+_$2}; mkdir -p $d; launch $d; echo "Đang ghi -> $d" ;;
+resume)
+  [[ -f $CUR ]] && { echo "Đang ghi rồi: $(cat $CUR)"; exit 1; }
+  d=${2:-$(ls -dt $ROOT/2*/ | head -1)}; d=${d%/}; launch $d; echo "Ghi tiếp -> $d" ;;
+stop)
+  [[ -f $CUR ]] || { echo "Không có buổi nào đang ghi"; exit 1; }
+  d=$(cat $CUR); rm -f $d/.running $CUR
+  pkill -INT -f "ffmpeg.*${d}/"; pkill -x apptap; sleep 2   # apptap im lặng không bị vỡ pipe nên phải kill
+  t=$(cat $d/.transcriber 2>/dev/null); [[ -n $t ]] && { pkill -P $t; kill $t; } 2>/dev/null
+  nohup python3 -I $H/transcribe.py $d --final >> $d/transcribe.log 2>&1 &
+  echo "Đã dừng ghi. Đang chép nốt phần cuối -> $d/transcript.md (xem: meeting status)" ;;
+status)
+  d=$(cat $CUR 2>/dev/null) && echo "ĐANG GHI: $d" || { d=$(ls -dt $ROOT/2*/ | head -1); d=${d%/}; echo "Không ghi. Buổi gần nhất: $d"; }
+  for s in mic app; do f=$(ls -t $d/${s}_*.wav 2>/dev/null | head -1); [[ -n $f ]] && echo "  $s: ${f:t} ($(( ($(date +%s)-$(stat -f%m $f)) ))s trước)"; done
+  echo "  đã chép: $(wc -l < $d/.done 2>/dev/null || echo 0) đoạn, $(grep -c '^- ' $d/transcript.md 2>/dev/null || echo 0) câu"
+  tail -2 $d/supervise.log 2>/dev/null | sed 's/^/  /' ;;
+tail) d=$(cat $CUR 2>/dev/null || { x=$(ls -dt $ROOT/2*/ | head -1); echo ${x%/}; }); tail -${2:-40} $d/transcript.md ;;
+*) echo "meeting start [tên] | stop | resume [thư mục] | status | tail [n]" ;;
+esac

@@ -1,0 +1,2101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CC Desk"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#c96442"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>CC Desk</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='45%' cy='40%' r='60%'%3E%3Cstop offset='0' stop-color='%23FFF3B0'/%3E%3Cstop offset='.55' stop-color='%23FFD43B'/%3E%3Cstop offset='1' stop-color='%23FFB000'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg stroke='%23FFB800' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M32 4v8M32 52v8M4 32h8M52 32h8M12.2 12.2l5.7 5.7M46.1 46.1l5.7 5.7M12.2 51.8l5.7-5.7M46.1 17.9l5.7-5.7'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='15' fill='url(%23g)' stroke='%23F5A000' stroke-width='2'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f6f5f1;--panel:#fff;--line:#e4e2db;--text:#1f1e1b;--muted:#7a776f;--accent:#c4613f;--accent-fg:#fff;
+  --code:#f0eee8;--user:#ece6dc;--err:#b3261e;--warn:#8a6100;--hover:#f0eee8;--sel:#f3e3da}
+@media (prefers-color-scheme: dark){:root{--bg:#1a1a19;--panel:#222221;--line:#353532;--text:#ecebe6;--muted:#9b998f;
+  --accent:#d97757;--code:#2b2b29;--user:#34302a;--err:#f2b8b5;--warn:#e3b341;--hover:#2b2b29;--sel:#3d2f28}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);
+  display:grid;grid-template-columns:var(--sw,var(--side)) minmax(0,1fr) var(--vw,var(--side));overflow:hidden}
+:root{--side:clamp(240px,21vw,400px);--head:52px}
+body.noview{grid-template-columns:var(--sw,var(--side)) minmax(0,1fr)}
+body.noview #viewer{display:none}
+body.noside{grid-template-columns:minmax(0,1fr) var(--vw,var(--side))} body.noside.noview{grid-template-columns:minmax(0,1fr)}
+body.noside aside{display:none}
+body.resizing{cursor:col-resize;user-select:none} body.resizing.rows{cursor:row-resize}
+body.resizing iframe{pointer-events:none}
+.rz{position:absolute;top:0;bottom:0;width:7px;cursor:col-resize;z-index:5;touch-action:none}
+.rz:hover,.rz.on{background:var(--accent);opacity:.35}
+aside .rz{right:-4px} #viewer .rz{left:-4px}
+#vSplit{height:6px;cursor:row-resize;flex:none;border-bottom:1px solid var(--line);touch-action:none}
+#vSplit:hover,#vSplit.on{background:var(--accent);opacity:.35}
+body.nolist #vList,body.nolist #vSplit{display:none}
+.vtabs .grow{flex:1} .vtabs #vListToggle{border-radius:7px;border-bottom:1px solid var(--line);margin-bottom:4px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 10px;cursor:pointer}
+button:hover{background:var(--hover)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+select,input{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 8px}
+a{color:var(--accent)}
+.muted{color:var(--muted)} .pad{padding:12px} .grow{flex:1}
+/* sidebar */
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100vh;min-height:0;position:relative;min-width:0}
+.side-head{display:flex;gap:6px;align-items:center;padding:0 12px;height:var(--head);flex:none;border-bottom:1px solid var(--line)}
+.side-head b{flex:1;font-size:15px;min-width:0}
+.brand{display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand img{flex:none}
+#filter{margin:10px 12px 8px}
+#sessions{overflow:auto;flex:1}
+.sess{padding:8px 12px;cursor:pointer;border-left:3px solid transparent}
+.sess:hover{background:var(--hover)}
+.sess.on{background:var(--sel);border-left-color:var(--accent)}
+.sess .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sess .m{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px}
+.tag{background:var(--code);border-radius:4px;padding:0 6px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* chat */
+main{display:flex;flex-direction:column;height:100vh;min-height:0;min-width:0}
+#chatHead{display:flex;gap:8px;align-items:center;padding:0 16px;height:var(--head);flex:none;border-bottom:1px solid var(--line)}
+#chatHead>div{flex:1;min-width:0}
+#chatTitle{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatCwd{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:100%;border-radius:10px;padding:10px 14px}
+.msg.user{background:var(--user);white-space:pre-wrap;align-self:flex-end;max-width:85%}
+.msg.user .q{display:block;font-size:11px;opacity:.65;margin-top:4px;white-space:nowrap}
+.msg.asst{background:var(--panel);border:1px solid var(--line)}
+.acts{display:flex;gap:6px;margin-top:6px;opacity:.55}
+.msg:hover .acts{opacity:1}
+.acts button{font-size:12px;padding:2px 8px}
+.tool{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool .tn{color:var(--accent);font-weight:600}
+.note{font-size:13px;color:var(--muted);white-space:pre-wrap;padding:6px 10px;border-radius:8px;background:var(--code)}
+.note.err{color:var(--err)} .note.warn{color:var(--warn)}
+#composer{border-top:1px solid var(--line);padding:10px 16px;background:var(--panel)}
+#ta{width:100%;min-height:70px;max-height:45vh;resize:none;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  background:var(--bg);line-height:1.5;outline:none}
+#ta:focus{border-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+#status{font-size:12px}
+#btnMic.rec{background:var(--err);color:#fff;border-color:var(--err)}
+/* markdown */
+.md{overflow-wrap:anywhere}
+.md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
+.md pre{background:var(--code);padding:10px 12px;border-radius:8px;overflow:auto}
+.md code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace}
+.md :not(pre)>code{background:var(--code);padding:1px 5px;border-radius:4px}
+.md table{border-collapse:collapse;display:block;overflow:auto}
+.md th,.md td{border:1px solid var(--line);padding:4px 8px}
+.md blockquote{margin:0;padding-left:12px;border-left:3px solid var(--line);color:var(--muted)}
+.mermaid{background:#fff;border-radius:8px;padding:8px;text-align:center}
+/* viewer */
+#viewer{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;height:100vh;min-height:0;min-width:0;position:relative}
+.vhead{display:flex;gap:6px;align-items:center;padding:0 12px;height:var(--head);flex:none;border-bottom:1px solid var(--line)}
+#vPath{flex:1;min-width:0}
+.vtabs{display:flex;gap:4px;padding:6px 10px 0}
+.vtabs button{border-radius:7px 7px 0 0;border-bottom:0;font-size:12px}
+.vtabs button.on{background:var(--sel)}
+#vList{height:var(--lh,30%);min-height:40px;flex:none;overflow:auto;border-top:1px solid var(--line)}
+.fi{padding:3px 12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.fi:hover{background:var(--hover)} .fi.cur{background:var(--sel)}
+#vFileHead{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);min-height:41px}
+#vFileHead b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vFileHead button,#vFileHead a{font-size:12px;padding:2px 8px}
+#vBody{flex:1;overflow:auto;min-height:0;position:relative}
+#vBody iframe{width:100%;height:100%;border:0;background:#fff;display:block}
+.doc{padding:16px 22px}
+pre.code{margin:0;padding:12px 16px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.center{display:flex;justify-content:center;padding:16px;background:repeating-conic-gradient(var(--code) 0 25%,transparent 0 50%) 0 0/20px 20px;min-height:100%}
+img.fit{max-width:100%;height:auto}
+.sheettabs{display:flex;gap:4px;padding:8px 10px;position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);overflow:auto}
+.sheettabs button{font-size:12px;white-space:nowrap}.sheettabs button.on{background:var(--sel)}
+.sheet{padding:8px}
+.sheet table{border-collapse:collapse;font-size:12.5px}
+.sheet td,.sheet th{border:1px solid var(--line);padding:3px 8px;white-space:nowrap}
+/* dock */
+#dock{position:fixed;right:16px;bottom:16px;width:380px;max-height:70vh;overflow:auto;background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);z-index:10}
+.dhead{display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+.dhead b{flex:1}
+.ditem{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:13px}
+.ditem audio,.ditem video,.ditem canvas{width:100%;border-radius:6px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:6px 14px;
+  border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#toast.show{opacity:1}
+/* settings */
+dialog#settings{width:min(900px,95vw);border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);padding:0}
+dialog#settings::backdrop{background:rgba(0,0,0,.35)}
+.set-head,.set-foot{display:flex;align-items:center;gap:8px;padding:12px 16px}
+.set-head{border-bottom:1px solid var(--line)} .set-head b{flex:1}
+.set-foot{border-top:1px solid var(--line)}
+#setBody{padding:6px 16px 14px;max-height:72vh;overflow:auto}
+#setBody h4{margin:14px 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+#setBody input,#setBody select{min-width:0;width:100%}
+.prov,.task{display:grid;gap:6px;align-items:center;margin-bottom:6px}
+.prov{grid-template-columns:110px 92px minmax(0,1.3fr) minmax(0,1fr) 30px}
+.task{grid-template-columns:150px 120px minmax(0,1fr) 32px 100px 18px}
+.task .lbl{font-size:13px}
+.ok{color:#2e7d32}.bad{color:var(--err)}
+.hint{font-size:12px;color:var(--muted);margin:4px 0 0}
+.guide{background:var(--sel);border-radius:10px;padding:10px 14px;margin:10px 0 4px;font-size:13px}
+.guide b{color:var(--accent)} .guide ol{margin:6px 0 0;padding-left:20px} .guide li{margin:2px 0}
+.guide code{background:var(--panel);padding:0 5px;border-radius:4px}
+.t-model.need,.t-voice.need,.p-key.need{border-color:var(--err);box-shadow:0 0 0 2px color-mix(in srgb,var(--err) 25%,transparent)}
+.sess .snip{font-size:12px;color:var(--muted);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sess .snip mark{background:var(--sel);color:inherit;border-radius:3px}
+/* chọn nhiều phiên: gộp tóm tắt / xoá */
+.sess{position:relative} .sess .ck{position:absolute;left:10px;top:10px;margin:0;accent-color:var(--accent);pointer-events:none}
+#sessions.selmode .sess{padding-left:34px} .sess.picked{background:var(--sel)}
+#btnSelect.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#selBar{flex:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel)}
+#selBar[hidden]{display:none} #selBar .n{flex:1;font-size:12.5px;color:var(--muted);white-space:nowrap}
+button.danger{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,var(--line))}
+button:disabled{opacity:.45;cursor:default}
+#undoBar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:var(--text);color:var(--bg);
+  padding:8px 10px 8px 16px;border-radius:10px;font-size:13px;z-index:21;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#undoBar[hidden]{display:none} #undoBar button{background:transparent;color:inherit;border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+.merge-src{font-size:12.5px;color:var(--muted);background:var(--code);border-radius:8px;padding:8px 12px}
+.merge-src ol{margin:4px 0 0;padding-left:18px} .merge-acts{display:flex;gap:8px;flex-wrap:wrap}
+.sec{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:10px 12px 4px}
+#composer.drop #ta{border-color:var(--accent);border-style:dashed}
+.msg.playing{outline:2px solid var(--accent)}
+.vopts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pctl{display:flex;gap:6px}
+#ctxWarn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;padding:8px 12px;border-radius:10px;font-size:12.5px;
+  background:color-mix(in srgb,var(--warn) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line))}
+#ctxWarn[hidden]{display:none} #ctxWarn .msg{flex:1 1 320px}
+#ctxMeter{font-size:12px;color:var(--muted);white-space:nowrap} #ctxMeter.mid{color:var(--warn)} #ctxMeter.bad{color:var(--err);font-weight:600}
+/* tài khoản Claude ở cuối sidebar */
+#acct{flex:none;display:flex;gap:10px;align-items:center;text-align:left;margin:0;padding:10px 12px;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--panel)}
+#acct:hover{background:var(--hover)} #acct[hidden]{display:none}
+#acct .av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#3b2a00;
+  background:linear-gradient(135deg,#ffe066,#ffb000)}
+#acct .ai{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+#acct .ai b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#acct .ai .muted{font-size:11.5px}
+#acct.out .av{background:var(--code);color:var(--muted)}
+dialog#acctDlg{width:min(520px,94vw);border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);padding:0}
+dialog#acctDlg::backdrop{background:rgba(0,0,0,.35)}
+dialog#devDlg{width:min(560px,94vw);border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);padding:0}
+dialog#devDlg::backdrop{background:rgba(0,0,0,.35)}
+#devBody{padding:8px 14px 14px;max-height:70vh;overflow:auto}
+#devBody .dv{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+#devBody .dv.off{opacity:.5}
+#devBody .dv .grow{flex:1;min-width:0}
+#devBody .dv .muted{font-size:12px}
+#devBody .me{font-size:11px;padding:1px 6px;border-radius:6px;background:var(--line);margin-left:6px}
+/* Hôm nay (extras.py) */
+dialog#todayDlg{width:min(640px,96vw);max-height:92vh;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);padding:0}
+dialog#todayDlg::backdrop{background:rgba(0,0,0,.35)}
+#todayBody{padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;overflow:auto;max-height:calc(92vh - 50px)}
+#todayBody h5{margin:6px 0 0;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+#todayBody .qk{display:flex;gap:6px;flex-wrap:wrap} #todayBody .qk input[type=text]{flex:1 1 260px;min-width:0}
+#todayBody .it{display:flex;gap:8px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:10px;flex-wrap:wrap}
+#todayBody .it .nm{flex:1 1 200px;min-width:0;overflow-wrap:anywhere} #todayBody .it .nm span{display:block;font-size:11.5px;color:var(--muted)}
+#todayBody .it.ask{border-color:var(--accent)} #todayBody .it .hot{outline:2px solid var(--accent)}
+#todayBody .muted{color:var(--muted);font-size:12px} #todayBody pre{white-space:pre-wrap;max-height:300px;overflow:auto;background:var(--code);padding:8px;border-radius:8px;font-size:12px;margin:0}
+#btnToday{position:relative} #btnToday i{position:absolute;top:-3px;right:-4px;background:var(--err);color:#fff;font:600 10px/15px system-ui;min-width:15px;border-radius:8px;font-style:normal;text-align:center;padding:0 3px}
+.acct-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;font-size:13.5px}
+.acct-body .cur{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--code);border-radius:10px}
+.acct-body ol{margin:0;padding-left:20px} .acct-body li{margin:6px 0}
+.acct-body .row2{display:flex;gap:8px} .acct-body .row2 input{flex:1}
+.acct-body .acts{display:flex;gap:8px;flex-wrap:wrap}
+.acct-body h5{margin:4px 0 0;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.accl{display:flex;flex-direction:column;gap:4px}
+.acci{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--panel)}
+.acci:hover{background:var(--hover)} .acci.on{border-color:var(--accent);background:var(--sel)}
+.acci .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--muted);flex:none} .acci.on .dot{border-color:var(--accent);background:var(--accent)}
+.acci .nm{flex:1;min-width:0} .acci .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acci .nm span{font-size:11.5px;color:var(--muted)} .acci .x{padding:1px 8px}
+/* thẻ hỏi quyền (Cho phép / Luôn cho phép / Từ chối) */
+.perm{border:1.5px solid var(--accent);border-radius:12px;background:var(--panel);padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.perm .ph{font-size:13.5px} .perm .ph b{color:var(--accent)}
+.perm pre{margin:0;background:var(--code);border-radius:8px;padding:8px 10px;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;
+  white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+.perm pre .del{color:var(--err)} .perm pre .add{color:#2e9d5b}
+.perm .pa{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.perm .pa input{flex:1;min-width:160px}
+.perm kbd{font:11px ui-monospace,monospace;opacity:.7;margin-left:4px}
+.perm .rule{font-size:11.5px;color:var(--muted)}
+.perm.done{border-color:var(--line);padding:6px 12px;opacity:.8} .perm.done .pa,.perm.done .rule{display:none}
+.perm.done pre{max-height:60px}
+/* hạn mức gói Claude: phần còn lại của phiên 5 giờ + tuần */
+#usage{display:flex;gap:12px;align-items:center;font-size:12px;padding:3px 10px;color:var(--muted);white-space:nowrap}
+#usage[hidden]{display:none}
+#usage .uw{display:flex;gap:6px;align-items:center}
+#usage .ul{font-weight:600;color:var(--text)}
+#usage .bar{width:64px;height:6px;border-radius:3px;background:var(--code);overflow:hidden;display:inline-block}
+#usage .bar i{display:block;height:100%;border-radius:3px;background:#2e9d5b;transition:width .4s}
+#usage .uw.mid .bar i{background:#d9a40b} #usage .uw.low .bar i{background:var(--err)}
+#usage .uw.low b{color:var(--err)}
+#usage .ov{color:var(--err);font-weight:600}
+#usage .ov.kiro{color:var(--muted);font-weight:500}#usage .ov.kiro.low{color:var(--err);font-weight:600}
+#btnTg{white-space:nowrap} #btnTg[data-m="off"]{opacity:.6} #btnTg[data-m="on"]{color:var(--accent);border-color:var(--accent)}
+#btnTg.away[data-m="auto"]{color:var(--accent)}
+#usage.busy{opacity:.6}
+@media (max-width:1280px){#usage .ur{display:none}}
+/* tiến trình khi claude đang chạy */
+@keyframes spin{to{transform:rotate(360deg)}} @keyframes blink{50%{opacity:0}}
+#progress[hidden]{display:none}
+#progress{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:0 2px 8px;color:var(--muted)}
+#progress .sp{display:inline-block;color:var(--accent);animation:spin 1.6s linear infinite;font-size:14px}
+#progress .act{color:var(--accent);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#progress .meta{white-space:nowrap;flex:none}
+#progress .sp{flex:none}
+.tool .st{margin-left:6px;font-weight:700}
+.tool.run .st::after{content:"…";color:var(--accent);animation:blink 1s steps(1) infinite}
+.tool.ok .st::after{content:"✓";color:#2e7d32} .tool.fail .st::after{content:"✗";color:var(--err)}
+.tool.sub{padding-left:24px} .tool.sub::before{content:"↳ "}
+details.think{font-size:12.5px;color:var(--muted);border-left:2px solid var(--line);padding:2px 10px}
+details.think summary{cursor:pointer} details.think div{white-space:pre-wrap;max-height:240px;overflow:auto;margin-top:4px}
+.msg.asst.live .md::after{content:"▍";color:var(--accent);animation:blink 1s steps(1) infinite}
+/* gợi ý / và @ */
+#composer{position:relative}
+#ac{position:absolute;left:16px;right:16px;bottom:calc(100% - 4px);max-height:300px;overflow:auto;background:var(--panel);
+  border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.18);z-index:15;padding:4px 0}
+#ac .it{display:flex;gap:10px;padding:5px 12px;cursor:pointer;font-size:13px;align-items:baseline}
+#ac .it.on{background:var(--sel)} #ac .it b{font-weight:600;white-space:nowrap}
+#ac .it .d{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+#ac .it .src{color:var(--muted);font-size:11px;white-space:nowrap}
+#ac .empty{padding:6px 12px;color:var(--muted);font-size:13px}
+#ac .hd{font-size:11px;color:var(--muted);padding:4px 12px;text-transform:uppercase;letter-spacing:.05em}
+/* ---- điện thoại (iPhone, PWA) 29/11/2026: 1 cột · danh sách phiên ⇄ chat · viewer phủ toàn màn ---- */
+body.mobile{grid-template-columns:minmax(0,1fr)!important;height:100dvh;padding:env(safe-area-inset-top) 0 0}
+body.mobile aside{display:none;position:fixed;inset:0;z-index:40;padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);width:100vw;max-width:none}
+body.mobile.mlist aside{display:flex;height:100dvh}
+body.mobile aside .rz,body.mobile #viewer .rz,body.mobile #btnHideSide{display:none}
+body.mobile #btnShowSide{display:inline-block!important;font-size:18px;padding:4px 12px}
+body.mobile #chatHead{padding:0 8px;gap:6px}
+body.mobile #chatTitle{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw}
+body.mobile #chatCwd{display:none}
+body.mobile #btnPodcast{display:none}
+body.mobile #msgs{padding-left:10px;padding-right:10px;-webkit-overflow-scrolling:touch}
+body.mobile #composer{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+body.mobile #ta{font-size:16px;min-height:44px;max-height:30vh;padding:10px 12px}
+body.mobile #composer .row select{flex:1 1 0;min-width:0;max-width:none;height:36px;font-size:13px}
+body.mobile #usage,body.mobile #ctxMeter,body.mobile #btnTg,body.mobile #status{display:none!important}
+body.mobile button{min-height:34px}
+body.mobile #viewer{position:fixed;left:0;right:0;bottom:0;top:calc(var(--head) + env(safe-area-inset-top));z-index:30;
+  background:var(--panel);width:100vw}
+body.mobile.noview #viewer{display:none}
+body.mobile #sessions{flex:1;overflow:auto}
+#msgs > *{flex-shrink:0}
+body.mobile #composer .row{flex-wrap:nowrap;align-items:center;gap:6px;margin-top:6px}
+body.mobile #composer .row > *{min-height:36px;height:36px}
+body.mobile #btnMic{width:36px;padding:0;font-size:16px;flex:none}
+body.mobile #btnStop{flex:none;width:40px;padding:0;font-size:0;border-radius:18px}
+body.mobile #btnStop::before{content:"■";font-size:15px}
+body.mobile #btnSend{flex:none;min-width:76px;padding:0 16px;font-size:15px;border-radius:18px}
+body.mobile .msg.asst .acts{display:none}
+body.mobile .msg.asst.showacts .acts,body.mobile .msg.asst.lastasst .acts{display:flex;opacity:.85}
+body.mobile .acts button{min-height:30px;padding:2px 10px}
+#toBottom{display:none;position:fixed;right:14px;z-index:20;width:40px;height:40px;border-radius:20px;font-size:18px;padding:0;
+  background:var(--panel);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+body.mobile #toBottom.on{display:block}
+body.mobile #msgs,body.mobile aside{touch-action:pan-y}
+#swipeHint{position:fixed;left:0;top:0;bottom:0;width:4px;background:var(--accent);opacity:0;z-index:50;pointer-events:none;transition:opacity .15s}
+#pushBar{display:flex;align-items:center;gap:8px;margin:6px 8px;padding:8px 10px;border:1px solid var(--accent);border-radius:10px;font-size:13px}
+#pushBar[hidden]{display:none} #pushBar .t{flex:1} #pushBar button{min-height:32px}
+#btnPush.on{color:var(--accent)}
+/* ---- 04/12/2026: gọn giao diện ---- */
+.side-head{position:relative}
+#moreMenu{position:absolute;top:calc(var(--head) - 4px);right:10px;z-index:45;display:flex;flex-direction:column;min-width:230px;padding:4px;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+#moreMenu[hidden]{display:none}
+#moreMenu button{border:0;text-align:left;padding:8px 10px;border-radius:7px;display:flex;gap:8px;align-items:center;white-space:nowrap}
+#moreMenu button[hidden]{display:none}
+#moreMenu kbd{margin-left:auto;font-size:11px;color:var(--muted)}
+#btnMore{font-weight:700;letter-spacing:1px}
+.sess .t{-webkit-line-clamp:1;font-size:14px}
+.sess .m{align-items:center;gap:6px}
+.tag.k{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+#bgNote{font-size:12px;color:var(--muted);padding:6px 12px 2px;cursor:pointer}
+#bgNote:hover{color:var(--accent)}
+.msg.asst{position:relative}
+.msg.asst .acts{position:absolute;top:-13px;right:10px;margin:0;gap:2px;padding:2px;background:var(--panel);border:1px solid var(--line);
+  border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08);opacity:0;pointer-events:none;transition:opacity .12s}
+.msg.asst:hover .acts,.msg.asst:focus-within .acts{opacity:1;pointer-events:auto}
+.msg.asst .acts button{border:0;padding:2px 7px}
+.tool .tn small{color:var(--muted);font-weight:400}
+.vtabs button{white-space:nowrap}
+body.mobile .msg.asst .acts{position:static;box-shadow:none;border:0;background:none;padding:0;margin-top:6px;pointer-events:auto}
+body.mobile #moreMenu{right:8px;min-width:250px} body.mobile #moreMenu button{padding:11px 12px}
+body.mobile .sess{padding:10px 14px}
+aside{container-type:inline-size} .brand span{overflow:hidden;text-overflow:ellipsis}
+@container (max-width:360px){.brand span{display:none}}
+/* 04/12 v2: cân đầu cột + tiêu đề phiên dễ đọc */
+.side-head{gap:4px}
+.side-head>button{flex:none;height:32px;min-width:32px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1;font-size:15px}
+.side-head>#btnNew{font-size:13px;font-weight:600;padding:0 11px}
+.sess{padding:9px 12px 9px 13px}
+.sess .t{-webkit-line-clamp:2;font-size:13.5px;line-height:1.4;font-weight:500;letter-spacing:-.1px;word-break:break-word}
+.sess .m{font-size:11.5px;margin-top:4px;min-width:0}
+.sess .m .tag{flex:0 1 auto;min-width:0;font-size:11.5px;line-height:18px}
+.sess .m>span:last-child{flex:none}
+#filter{font-size:13.5px}
+/* 04/12 v3: cột hẹp — nút co lại, không tràn */
+.side-head>button{flex-shrink:1;min-width:0}
+@container (max-width:270px){
+  .side-head{padding:0 8px;gap:3px}
+  .side-head>button{height:30px;min-width:28px;padding:0 5px;font-size:14px}
+  .side-head>#btnNew{padding:0 10px;font-size:17px}
+  #btnNew .lbl{display:none}
+}
+</style>
+</head>
+<body>
+<aside>
+  <div class="rz" data-rz="sw" title="Kéo để đổi độ rộng · nhấp đúp để về mặc định"></div>
+  <div class="side-head"><b class="brand"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='45%' cy='40%' r='60%'%3E%3Cstop offset='0' stop-color='%23FFF3B0'/%3E%3Cstop offset='.55' stop-color='%23FFD43B'/%3E%3Cstop offset='1' stop-color='%23FFB000'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg stroke='%23FFB800' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M32 4v8M32 52v8M4 32h8M52 32h8M12.2 12.2l5.7 5.7M46.1 46.1l5.7 5.7M12.2 51.8l5.7-5.7M46.1 17.9l5.7-5.7'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='15' fill='url(%23g)' stroke='%23F5A000' stroke-width='2'/%3E%3C/svg%3E" alt="" width="20" height="20"><span>CC Desk</span></b><button id="btnToday" title="Hôm nay: chờ anh duyệt · đang chạy · theo dõi · giao việc nhanh">🏠<i hidden></i></button><button id="btnPipes" title="Dây chuyền (Plan → Code → Review → MR có cổng duyệt)" onclick="window.open('/pipelines','ccd-pipes')">⛩</button><button id="btnMore" title="Thêm: eval, trace, thông báo, cài đặt, chọn nhiều phiên" aria-haspopup="menu">⋯</button><div id="moreMenu" role="menu" hidden><button id="btnEvals" onclick="window.open('/evals','ccd-evals')">🧪 Eval nhân viên Kiro</button><button id="btnTrace" onclick="if (S.sessionId) window.open('/trace?sid=' + encodeURIComponent(S.sessionId), 'ccd-trace'); else toast('Mở một phiên trước')">📊 Trace phiên đang mở</button><button id="btnPush" hidden>🔔 Thông báo đẩy</button><button id="btnSettings">⚙ Cài đặt AI (giọng / video)</button><button id="btnDevices">🔐 Thiết bị đăng nhập</button><button id="btnSelect">☑ Chọn nhiều phiên <kbd>⌘-click</kbd></button><button id="btnBg">🤖 Hiện phiên eval / Kiro</button></div><button id="btnNew" class="primary" title="Phiên mới">+<span class="lbl">&nbsp;Mới</span></button><button id="btnHideSide" title="Thu gọn danh sách phiên (⌘/Ctrl+B)">«</button></div>
+  <input id="filter" placeholder="Lọc theo tiêu đề / thư mục…">
+  <div id="pushBar" hidden><span class="t"></span><button class="primary" id="pushOn">Bật</button><button id="pushLater" title="Ẩn">×</button></div>
+  <div id="sessions"><div class="muted pad">Đang tải…</div></div>
+  <div id="selBar" hidden><span class="n"></span><button id="selMerge" title="Tóm tắt ý chính của 2–5 phiên cùng chủ đề">🧩 Gộp tóm tắt</button><button id="selDel" class="danger" title="Chuyển vào Thùng rác">🗑 Xoá</button><button id="selCancel" title="Thoát chế độ chọn (Esc)">Huỷ</button></div>
+  <button id="acct" title="Tài khoản Claude · bấm để đổi tài khoản / đăng xuất"><span class="av">?</span><span class="ai"><b>Đang kiểm tra…</b><span class="muted"></span></span><span class="muted">⇅</span></button>
+</aside>
+
+<main>
+  <header id="chatHead">
+    <button id="btnShowSide" title="Hiện danh sách phiên (⌘/Ctrl+B)" hidden>☰</button>
+    <div><div id="chatTitle">Chọn một phiên bên trái hoặc bấm “+ Mới”</div><div id="chatCwd" class="muted"></div></div>
+    <button id="btnPodcast" title="Nghe nối tiếp mọi câu trả lời trong phiên (podcast)">🎧</button><button id="btnView" title="Ẩn/hiện viewer">Viewer</button>
+  </header>
+  <div id="msgs"></div>
+  <div id="composer">
+    <div id="ac" hidden></div>
+    <div id="ctxWarn" hidden><span class="msg"></span><span class="grow"></span>
+      <button class="primary" data-c="new" title="Gemini tóm tắt phiên này (không tốn token Claude), điền sẵn vào phiên mới">🧩 Tóm tắt → phiên mới</button>
+      <button data-c="compact" title="Claude tự nén ngữ cảnh (tốn một ít token)">🗜 /compact</button><button data-c="later">Để sau</button></div>
+    <div id="progress" hidden><span class="sp">✻</span><span class="act"></span><span class="meta"></span></div>
+    <textarea id="ta" placeholder="Nhập prompt… (⌘/Ctrl + Enter gửi · / lệnh · @ file · ↑/↓ prompt cũ · dán/kéo-thả ảnh)"></textarea>
+    <div class="row">
+      <select id="mode" title="Chế độ quyền">
+        <option value="acceptEdits">Tự sửa file · hỏi khi chạy lệnh</option>
+        <option value="default">Hỏi mọi quyền (như terminal)</option>
+        <option value="plan">Plan (chỉ lập kế hoạch)</option>
+        <option value="bypassPermissions">Bỏ qua mọi quyền ⚠</option>
+      </select>
+      <select id="model" title="Model">
+        <option value="">Model mặc định</option>
+        <option value="sonnet">Sonnet</option>
+        <option value="opus">Opus</option>
+        <option value="haiku">Haiku</option>
+      </select>
+      <span id="status" class="muted grow"></span>
+      <span id="ctxMeter" hidden></span>
+      <button id="btnTg" hidden></button>
+      <button id="usage" hidden title="Hạn mức gói Claude · bấm để làm mới"></button>
+      <button id="btnMic" title="Nói để nhập">🎤</button>
+      <button id="btnStop" hidden>■ Dừng</button>
+      <button id="btnSend" class="primary">Gửi</button>
+    </div>
+  </div>
+</main>
+
+<section id="viewer">
+  <div class="rz" data-rz="vw" title="Kéo để đổi độ rộng · nhấp đúp để về mặc định"></div>
+  <div class="vhead"><button id="vUp" title="Lên thư mục cha">↑</button><input id="vPath" spellcheck="false"><button id="vRefresh" title="Làm mới">⟳</button></div>
+  <div class="vtabs"><button data-t="tree" class="on">Thư mục</button><button data-t="touched" title="Alt+E: mở file Claude vừa sửa gần nhất">File Claude đã sửa</button><span class="grow"></span><button id="vListToggle" title="Thu gọn / mở danh sách file">▾</button></div>
+  <div id="vList"></div>
+  <div id="vSplit" title="Kéo để đổi chiều cao danh sách · nhấp đúp để về mặc định"></div>
+  <div id="vFileHead"><span class="muted">Chọn file để xem</span></div>
+  <div id="vBody"></div>
+</section>
+
+<div id="dock" hidden><div class="dhead"><b>Media</b><button id="dockClose">×</button></div><div id="dockBody"></div></div>
+<div id="toast"></div>
+<div id="undoBar" hidden><span class="msg"></span><button id="undoBtn">Hoàn tác</button></div>
+<dialog id="acctDlg">
+  <div class="set-head"><b>Tài khoản Claude</b><button id="acctClose">×</button></div>
+  <div id="acctBody" class="acct-body"></div>
+</dialog>
+<dialog id="devDlg">
+  <div class="set-head"><b>Thiết bị đăng nhập từ xa</b><button id="devClose">×</button></div>
+  <div id="devBody"></div>
+</dialog>
+<dialog id="todayDlg">
+  <div class="set-head"><b>Hôm nay</b><button id="todayClose">×</button></div>
+  <div id="todayBody"></div>
+</dialog>
+<dialog id="settings">
+  <div class="set-head"><b>Cài đặt AI</b><button id="setClose">×</button></div>
+  <div id="setBody"></div>
+  <div class="set-foot"><span class="hint grow">Key chỉ lưu trong config.json trên máy anh, không gửi ngược về trình duyệt.</span><button id="setCancel">Huỷ</button><button id="setTry" title="Lưu rồi đọc thử một câu">Lưu &amp; thử giọng 🔊</button><button id="setSave" class="primary">Lưu</button></div>
+</dialog>
+
+<script>
+const TOKEN = "__TOKEN__";
+const CFG = __CFG__;
+const $ = s => document.querySelector(s);
+const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const H = {"X-Token": TOKEN, "Content-Type": "application/json"};
+async function getJ(url){ const r = await fetch(url,{headers:H}); const j = await r.json(); if(!r.ok) throw new Error(j.error||r.status); return j; }
+async function postJ(url, body){ const r = await fetch(url,{method:"POST",headers:H,body:JSON.stringify(body)}); const j = await r.json(); if(!r.ok) throw new Error(j.error||r.status); return j; }
+async function postBin(url, body){ const r = await fetch(url,{method:"POST",headers:H,body:JSON.stringify(body)});
+  if(!r.ok){ let m = r.status; try{ m = (await r.json()).error }catch{} throw new Error(m); } return r.arrayBuffer(); }
+const rawUrl = p => `/raw/${TOKEN}` + p.split("/").map(encodeURIComponent).join("/");
+const basename = p => (p||"").split("/").filter(Boolean).pop() || p;
+const ext = p => (basename(p).includes(".") ? basename(p).split(".").pop() : "").toLowerCase();
+function relTime(ms){ const s=(Date.now()-ms)/1000; if(s<60) return "vừa xong"; if(s<3600) return Math.floor(s/60)+" phút";
+  if(s<86400) return Math.floor(s/3600)+" giờ"; if(s<86400*30) return Math.floor(s/86400)+" ngày"; return new Date(ms).toLocaleDateString("vi-VN"); }
+function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>e.classList.remove("show"),2200); }
+// tiện ích riêng từng trình duyệt (lịch sử prompt, chế độ theo thư mục…); hỏng/bị chặn thì app vẫn chạy
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("ccdesk." + k); return v == null ? d : JSON.parse(v); }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem("ccdesk." + k, JSON.stringify(v)); }catch{} },
+};
+const setStatus = t => $("#status").textContent = t || "";
+const scrollEnd = () => { const m=$("#msgs"); m.scrollTop = m.scrollHeight; };
+
+marked.setOptions({gfm:true});
+mermaid.initialize({startOnLoad:false, theme:"default", securityLevel:"strict"});
+const md = t => DOMPurify.sanitize(marked.parse(t||""));
+async function renderMermaid(root){
+  const nodes = [];
+  root.querySelectorAll("pre > code.language-mermaid").forEach(code => {
+    const d = el("div","mermaid"); d.textContent = code.textContent; code.parentElement.replaceWith(d); nodes.push(d); });
+  if (nodes.length) try { await mermaid.run({nodes}); } catch(e){ console.warn(e); }
+}
+
+const S = { sessions:[], sessionId:null, cwd:CFG.home, runId:null, running:false, touched:[], pending:{},
+            viewDir:null, entries:[], viewFile:null, viewText:"", srcMode:false, vtab:"tree", search:{q:"", hits:[]},
+            sel:new Set(), selMode:false, lastPick:null };
+
+/* ---------------- sessions ---------------- */
+async function loadSessions(){ try{ S.sessions = await getJ("/api/sessions"); renderSessions(); }catch(e){ toast(e.message); } }
+function highlight(text, q){
+  const i = text.toLowerCase().indexOf(q); if (!q || i < 0) return esc(text);
+  return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length));
+}
+function cleanTitle(t){ return (t || "").replace(/`|\*\*|^[#>\s]+/g, "").replace(/\s+/g, " ").trim(); }
+function sessRow(s, q){
+  const picked = S.sel.has(s.id);
+  return `<div class="sess ${s.id===S.sessionId?"on":""} ${picked?"picked":""}" data-id="${esc(s.id)}" title="${esc(s.cwd)}">
+    ${S.selMode ? `<input type="checkbox" class="ck" tabindex="-1" ${picked?"checked":""}>` : ""}<div class="t">${esc(cleanTitle(s.title))}</div>${s.snippet ? `<div class="snip">${highlight(s.snippet, q)}</div>` : ""}
+    <div class="m"><span class="tag">${esc(basename(s.cwd))}</span>${s.kind ? `<span class="tag k">${s.kind === "eval" ? "🧪 eval" : "🤖 Kiro"}</span>` : ""}<span class="grow"></span><span>${s.hits ? s.hits + " chỗ · " : ""}${relTime(s.mtime*1000)}</span></div></div>`;
+}
+function renderSessions(){
+  const f = $("#filter").value.trim().toLowerCase();
+  const showBg = localStorage.getItem("ccd-show-bg") === "1";
+  const hidden = !f && !showBg ? S.sessions.filter(s => s.kind && s.id !== S.sessionId).length : 0;
+  const list = S.sessions.filter(s => (f ? s.title.toLowerCase().includes(f) || s.cwd.toLowerCase().includes(f) : showBg || !s.kind || s.id === S.sessionId));
+  $("#btnBg").textContent = showBg ? "🤖 Ẩn phiên eval / Kiro" : "🤖 Hiện phiên eval / Kiro";
+  const byId = f && S.search.q === f ? new Map(S.search.hits.map(h => [h.id, h])) : new Map();
+  let html = list.map(s => sessRow(byId.get(s.id) || s, f)).join("");
+  if (f && S.search.q === f){
+    const seen = new Set(list.map(s => s.id)), extra = S.search.hits.filter(s => !seen.has(s.id));
+    if (extra.length) html += `<div class="sec">Khớp trong nội dung</div>` + extra.map(s => sessRow(s, f)).join("");
+    else if (!list.length) html = `<div class="muted pad">Không tìm thấy “${esc(f)}”</div>`;
+  } else if (f && f.length >= 2) html += `<div class="sec">Đang tìm trong nội dung…</div>`;
+  if (hidden) html += `<div id="bgNote" title="Phiên do eval / nhân viên Kiro tạo">+ ${hidden} phiên eval / Kiro đang ẩn · bấm để hiện</div>`;
+  $("#sessions").innerHTML = html || `<div class="muted pad">Chưa có phiên nào</div>`;
+}
+$("#sessions").onclick = e => {
+  if (e.target.closest("#bgNote")){ localStorage.setItem("ccd-show-bg", "1"); return renderSessions(); }
+  const it = e.target.closest(".sess"); if (!it) return;
+  if (S.selMode || e.metaKey || e.ctrlKey || e.shiftKey){ e.preventDefault(); pickSession(it.dataset.id, e.shiftKey); }
+  else openSession(it.dataset.id);
+};
+
+/* ---------------- hỏi quyền như terminal: Cho phép / Luôn cho phép / Từ chối ---------------- */
+const TITLE0 = document.title;
+function permDetail(name, i){
+  i = i || {};
+  if (name === "Bash") return {code: i.command || "", note: i.description};
+  if (name === "Write") return {head: i.file_path, code: String(i.content || "").split("\n").slice(0, 40).join("\n") +
+    (String(i.content || "").split("\n").length > 40 ? "\n…" : "")};
+  if (name === "Edit" || name === "MultiEdit"){
+    const edits = name === "Edit" ? [i] : (i.edits || []);
+    const lines = edits.slice(0, 6).flatMap(x => [...String(x.old_string || "").split("\n").slice(0, 12).map(l => ["del", "- " + l]),
+                                                  ...String(x.new_string || "").split("\n").slice(0, 12).map(l => ["add", "+ " + l]), ["", ""]]);
+    return {head: i.file_path, diff: lines};
+  }
+  if (name === "WebFetch" || name === "WebSearch") return {code: i.url || i.query || "", note: i.prompt};
+  return {code: JSON.stringify(i, null, 2).slice(0, 1500)};
+}
+function permCard(id, req, sub){
+  const name = req.display_name || req.tool_name || "tool", d = permDetail(req.tool_name, req.input);
+  const rules = (req.permission_suggestions || []).filter(x => x.type === "addRules").flatMap(x => (x.rules || []).map(r => r.toolName + (r.ruleContent ? `(${r.ruleContent})` : "")));
+  const c = el("div", "perm"); c.dataset.req = id; c.tabIndex = -1;
+  const pre = d.diff ? `<pre>${d.diff.map(([k, l]) => `<span class="${k}">${esc(l)}</span>`).join("\n")}</pre>` : d.code ? `<pre>${esc(d.code)}</pre>` : "";
+  c.innerHTML = `<div class="ph">🔐 ${sub ? "Subagent" : "Claude"} muốn dùng <b>${esc(name)}</b>${d.head ? ` · <code>${esc(d.head)}</code>` : ""}${(req.description || d.note) ? `<div class="muted">${esc(req.description || d.note)}</div>` : ""}</div>
+    ${pre}
+    <div class="pa"><button class="primary" data-d="allow">Cho phép<kbd>1</kbd></button>
+      ${rules.length ? `<button data-d="always">Luôn cho phép<kbd>2</kbd></button>` : ""}
+      <input class="pm" placeholder="Từ chối kèm chỉ dẫn cho Claude (tuỳ chọn)…">
+      <button class="danger" data-d="deny">Từ chối<kbd>3 · Esc</kbd></button></div>
+    ${rules.length ? `<div class="rule">"Luôn cho phép" lưu quy tắc <code>${esc(rules.join(", "))}</code> vào .claude/settings.local.json của dự án</div>` : ""}`;
+  c.onclick = e => { const b = e.target.closest("button[data-d]"); if (b) answerPerm(c, b.dataset.d); };
+  c.onkeydown = e => {
+    if (e.target.classList.contains("pm")){ if (e.key === "Enter"){ e.preventDefault(); answerPerm(c, "deny"); } return; }
+    const k = {"1": "allow", "2": rules.length ? "always" : null, "3": "deny"}[e.key];
+    if (k){ e.preventDefault(); answerPerm(c, k); }
+  };
+  $("#msgs").append(c); scrollEnd(); c.querySelector('button[data-d="allow"]').focus({preventScroll: true});
+  progress(`⏸ Chờ anh cho phép: ${name}`); document.title = "🔐 Cần cho phép · " + TITLE0;
+}
+function markPerm(c, text){
+  c.classList.add("done"); c.querySelector(".ph").insertAdjacentHTML("beforeend", ` <span class="muted">· ${esc(text)}</span>`);
+  if (!document.querySelector(".perm:not(.done)")){ document.title = TITLE0; ta.focus(); }
+}
+async function answerPerm(c, decision){
+  if (c.classList.contains("done") || c.dataset.busy) return;
+  c.dataset.busy = "1";
+  const message = c.querySelector(".pm")?.value || "";
+  try{
+    const r = await postJ("/api/permission", {run_id: S.runId, request_id: c.dataset.req, decision, message});
+    markPerm(c, decision === "deny" ? "✗ Đã từ chối" + (message ? `: ${message}` : "") :
+                decision === "always" ? `✓ Đã cho phép, ${r.saved_rules ? "đã lưu quy tắc" : "không có quy tắc để lưu"}` : "✓ Đã cho phép");
+    progress(decision === "deny" ? "Đang suy nghĩ…" : "Đang chạy…");
+  }catch(e){ delete c.dataset.busy; toast(e.message); if (/kết thúc|đã trả lời/.test(e.message)) markPerm(c, "hết hiệu lực"); }
+}
+
+/* ---------------- tài khoản Claude: xem / đổi / đăng xuất ---------------- */
+const PLAN = {pro: "Pro", max: "Max", team: "Team", enterprise: "Enterprise", free: "Free"};
+const ACC = {data: null, poll: null};
+async function loadAccount(refresh){
+  try{ ACC.data = await getJ("/api/auth" + (refresh ? "?refresh=1" : "")); renderAccount(); }
+  catch{ $("#acct").hidden = true; } // server cũ chưa có /api/auth
+}
+function activeTok(){ const d = ACC.data; return d?.active ? (d.accounts || []).find(a => a.id === d.active) : null; }
+function renderAccount(){
+  const st = ACC.data?.status || {}, b = $("#acct"), tok = activeTok();
+  if (tok){
+    b.hidden = false; b.classList.remove("out");
+    b.querySelector(".av").textContent = tok.label[0].toUpperCase();
+    b.querySelector(".ai b").textContent = tok.label;
+    b.querySelector(".ai .muted").textContent = tok.kind === "login" ? (tok.email || "") + " · đăng nhập đầy đủ · bấm để đổi" : "token chuyển nhanh · bấm để đổi";
+    if ($("#acctDlg").open) renderAcctDlg();
+    return;
+  }
+  b.hidden = false; b.classList.toggle("out", !st.loggedIn);
+  b.querySelector(".av").textContent = st.email ? st.email[0].toUpperCase() : "?";
+  b.querySelector(".ai b").textContent = st.loggedIn ? (st.email || "Đã đăng nhập") : st.loggedIn === false ? "Chưa đăng nhập" : "Không rõ";
+  b.querySelector(".ai .muted").textContent = st.loggedIn
+    ? [PLAN[st.subscriptionType] || st.subscriptionType, st.authMethod === "claude.ai" ? "gói Claude" : st.authMethod].filter(Boolean).join(" · ")
+    : "Bấm để đăng nhập";
+  if ($("#acctDlg").open) renderAcctDlg();
+}
+function renderAcctDlg(force){
+  const st = ACC.data?.status || {}, lg = ACC.data?.login || {state: "idle"}, box = $("#acctBody");
+  // vòng hỏi 1,5 s: dữ liệu không đổi thì KHÔNG vẽ lại (vẽ lại giữa lúc bấm làm mất cú bấm "Xác nhận")
+  const sig = JSON.stringify([ACC.data, ACC.err]);
+  if (!force && sig === ACC.sig && box.childElementCount) return;
+  ACC.sig = sig;
+  const cur = st.loggedIn ? `<div class="cur"><span class="av" style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#3b2a00;background:linear-gradient(135deg,#ffe066,#ffb000)">${esc((st.email || "?")[0].toUpperCase())}</span>
+      <div><b>${esc(st.email || "")}</b><div class="muted">${esc(PLAN[st.subscriptionType] || st.subscriptionType || "")} · ${esc(st.orgName || "")}</div></div></div>`
+    : `<div class="cur muted">Chưa đăng nhập Claude Code</div>`;
+  const busy = ACC.data?.busy ? `<div class="note warn">Đang có lượt chạy: đợi xong hoặc bấm Dừng rồi mới đổi tài khoản.</div>` : "";
+  let flow = "";
+  if (lg.state === "idle" || lg.state === "error" || lg.state === "done"){
+    flow = (lg.state === "done" && lg.account ? `<div class="note">✓ Đã thêm ${esc(lg.label || "")} (${esc(lg.email || "")}${lg.plan ? " · " + esc(PLAN[lg.plan] || lg.plan) : ""}). Bấm vào nó ở danh sách trên để dùng.</div>` :
+      lg.state === "done" ? `<div class="note">✓ Đã đăng nhập ${esc(lg.email || "")}${lg.plan ? " · " + esc(PLAN[lg.plan] || lg.plan) : ""}.</div>` : "") +
+      (lg.state === "error" ? `<div class="note err">Đăng nhập chưa xong (mã ${esc(lg.code)}). ${esc(lg.output || "")}</div>` : "") +
+      `<div class="row2"><input id="acctEmail" type="email" placeholder="Email tài khoản muốn dùng (tuỳ chọn)" autocomplete="email"></div>
+       <div class="acts"><button class="primary" id="acctStart" ${ACC.data?.busy ? "disabled" : ""}>🔄 ${st.loggedIn ? "Đổi tài khoản" : "Đăng nhập"}</button>
+       ${st.loggedIn ? `<button class="danger" id="acctLogout" ${ACC.data?.busy ? "disabled" : ""}>⎋ Đăng xuất</button>` : ""}</div>
+       <p class="hint">Đổi ở đây là đổi cho cả Claude Code trên terminal (dùng chung đăng nhập). Hạn mức và danh sách skill sẽ cập nhật theo tài khoản mới.</p>`;
+  } else {
+    flow = (lg.account ? `<div class="note">Đang thêm tài khoản <b>${esc(lg.label || "")}</b> (đăng nhập đầy đủ) — đăng nhập chính không đổi.</div>` : "") + `<ol>
+      <li><button class="primary" id="acctOpen" ${lg.url ? "" : "disabled"}>${lg.url ? "Mở trang đăng nhập Claude ↗" : "Đang lấy link đăng nhập…"}</button> ${lg.url ? `<button id="acctCopy" title="Dán vào cửa sổ ẩn danh / profile Chrome khác để đăng nhập tài khoản khác với tài khoản đang mở trên claude.ai">📋 Copy link</button>` : ""}<br>
+        <span class="hint">Đăng nhập đúng tài khoản muốn dùng → bấm <b>Authorize</b> → trang sẽ hiện một <b>mã</b>, bấm Copy.</span></li>
+      <li>Dán mã vào đây:<div class="row2" style="margin-top:6px"><input id="acctCode" placeholder="Dán mã từ trang Claude" autocomplete="off" spellcheck="false">
+        <button class="primary" id="acctSend">Xác nhận</button></div></li></ol>
+      ${lg.state === "verifying" ? `<div class="muted">Đang xác nhận mã…</div>` : ""}
+      <div class="acts"><button id="acctCancel">Huỷ đăng nhập</button></div>
+      <p class="hint">Nếu đăng nhập lỗi hoặc huỷ, tài khoản hiện tại vẫn giữ nguyên.</p>`;
+  }
+  // tài khoản chuyển nhanh (token 1 năm): bấm là đổi, không đăng nhập lại
+  const d = ACC.data || {}, ad = d.add || {state: "idle"}, days = t => Math.max(0, Math.round((t - Date.now() / 1000) / 86400));
+  const quick = `<h5>Chuyển nhanh</h5><div class="accl">
+      <div class="acci ${d.active ? "" : "on"}" data-use=""><span class="dot"></span><div class="nm"><b>${esc((st.email || "Tài khoản máy").split("@")[0])}</b>
+        <span>${esc(st.email || "")}${st.subscriptionType ? " · " + esc(PLAN[st.subscriptionType] || st.subscriptionType) : ""} · đăng nhập đầy đủ</span></div>
+        <button class="x" data-credit="" data-on="${d.mainCredit ? 1 : 0}" title="Gần hết hạn mức: chạy tiếp bằng usage credits thay vì đổi tài khoản">💳${d.mainCredit ? " bật" : ""}</button></div>
+      ${(d.accounts || []).map(a => `<div class="acci ${a.id === d.active ? "on" : ""}" data-use="${esc(a.id)}"><span class="dot"></span>
+        <div class="nm"><b>${esc(a.label)}</b><span>${a.kind === "login"
+          ? `${esc(a.email || "")}${a.plan ? " · " + esc(PLAN[a.plan] || a.plan) : ""} · đăng nhập đầy đủ`
+          : `token …${esc(a.tail)} · còn ${days(a.expires)} ngày · không có Chrome, connector claude.ai`}${a.until ? " · hết gói " + esc(a.until) : ""}</span></div>
+        <button class="x" data-credit="${esc(a.id)}" data-on="${a.useCredit ? 1 : 0}" title="Gần hết hạn mức: chạy tiếp bằng usage credits thay vì đổi tài khoản">💳${a.useCredit ? " bật" : ""}</button>
+        <button class="x" data-rm="${esc(a.id)}" title="Xoá tài khoản này khỏi CC Desk">×</button></div>`).join("")}
+    </div>` + (ad.state === "idle" || ad.state === "done" || ad.state === "error"
+      ? (ad.state === "done" ? `<div class="note">✓ Đã thêm ${esc(ad.label || "")}. Bấm vào để dùng.</div>` : "") +
+        (ad.state === "error" ? `<div class="note err">Chưa thêm được: ${esc(ad.output || "")}\nBấm "+ Thêm tài khoản" để lấy link mới — mỗi mã chỉ dùng được 1 lần, cho đúng lần mở link đó.</div>` : "") +
+        `<div class="row2"><input id="addLabel" placeholder="Email tài khoản cần thêm, vd ten@gmail.com"><button class="primary" id="loginAdd">+ Thêm (đăng nhập đầy đủ)</button>
+           <button id="addStart" ${d.busy ? "disabled" : ""} title="Token 1 năm, chỉ có quyền gọi model">+ Token</button></div>
+         <p class="hint"><b>Đăng nhập đầy đủ</b>: như đăng nhập chính (connector claude.ai, Chrome, /usage, credits), thư mục cấu hình riêng ~/.claude-accounts; lịch sử, skill, settings, MCP dùng chung. <b>Token</b>: chỉ gọi model.</p>`
+      : `<ol><li><button class="primary" id="addOpen" ${ad.url ? "" : "disabled"}>${ad.url ? "Mở trang đăng nhập cho " + esc(ad.label) + " ↗" : "Đang lấy link…"}</button><br>
+           <span class="hint">Đăng nhập <b>đúng tài khoản cần thêm</b> → Authorize → copy mã.</span></li>
+         <li>Dán mã:<div class="row2" style="margin-top:6px"><input id="addCode" placeholder="Dán mã từ trang Claude" autocomplete="off" spellcheck="false"><button class="primary" id="addSend">Xác nhận</button></div></li></ol>
+         ${ad.state === "verifying" ? `<div class="muted">Đang lấy token… ${ad.screen ? "· " + esc(ad.screen) : ""}</div>` : ""}<div class="acts"><button id="addCancel">Huỷ</button></div>`);
+  const focusId = document.activeElement?.id, keep = ["acctCode", "addCode", "addLabel", "acctEmail"].includes(focusId) ? $("#" + focusId).value : null;
+  const err = ACC.err ? `<div class="note err">⚠ ${esc(ACC.err)}</div>` : "";
+  box.innerHTML = err + quick + `<h5>Tài khoản của máy (Keychain)</h5>` + cur + busy + flow;
+  if (keep !== null && $("#" + focusId)){ $("#" + focusId).value = keep; $("#" + focusId).focus(); }
+}
+function acctPoll(on){
+  clearInterval(ACC.poll);
+  if (on) ACC.poll = setInterval(async () => {
+    await loadAccount(); const s = ACC.data?.login?.state, a = ACC.data?.add?.state;
+    if (a === "done"){ acctPoll(false); toast("Đã thêm tài khoản " + (ACC.data.add.label || "")); return; }
+    if (["starting", "waiting", "verifying"].includes(a)) return;
+    if (s === "done" && ACC.data.login.account){ acctPoll(false); toast("Đã thêm tài khoản " + (ACC.data.login.label || "")); return; }
+    if (s === "done"){ acctPoll(false); toast("Đã đổi tài khoản: " + (ACC.data.login.email || "")); AC.cmds = null; setTimeout(() => loadUsage(true), 1500); }
+    if (s === "error" || s === "idle") acctPoll(false);
+  }, 1500);
+}
+$("#acct").onclick = () => { $("#acctDlg").showModal(); renderAcctDlg(); loadAccount(true); };
+$("#acctClose").onclick = () => $("#acctDlg").close();
+$("#acctBody").addEventListener("click", async e => {
+  const rm = e.target.closest("[data-rm]"), use = e.target.closest("[data-use]"), cr = e.target.closest("[data-credit]");
+  if (cr){ e.stopPropagation();
+    try{ await postJ("/api/accounts/credit", {id: cr.dataset.credit, on: cr.dataset.on !== "1"}); await loadAccount();
+      toast(cr.dataset.on !== "1" ? "Bật: gần hết hạn mức thì chạy tiếp bằng usage credits" : "Tắt credits: gần hết hạn mức thì đổi tài khoản"); }
+    catch(err){ toast(err.message); }
+    return; }
+  if (rm){ e.stopPropagation();
+    if (confirm("Xoá tài khoản này khỏi CC Desk? (token bị xoá khỏi config.json; tài khoản đăng nhập đầy đủ thì thư mục ~/.claude-accounts vẫn giữ)")){ try{ await postJ("/api/accounts/remove", {id: rm.dataset.rm}); await loadAccount(); }catch(err){ toast(err.message); } }
+    return; }
+  if (use && !e.target.closest("button")){
+    if (use.dataset.use === (ACC.data?.active || "")) return;
+    try{ await postJ("/api/accounts/use", {id: use.dataset.use}); await loadAccount(true); AC.cmds = null;
+      toast("Đang dùng: " + (activeTok()?.label || "đăng nhập chính")); setTimeout(() => loadUsage(true), 800); }
+    catch(err){ toast(err.message); }
+    return; }
+  const id = e.target.closest("button")?.id; if (!id) return;
+  ACC.err = "";
+  try{
+    if (id === "loginAdd"){ const v = $("#addLabel").value.trim(); if (!v) return toast("Nhập email (hoặc tên gợi nhớ) của tài khoản cần thêm");
+      await postJ("/api/accounts/login", /@/.test(v) ? {label: v, email: v} : {label: v}); await loadAccount(); acctPoll(true);
+      setTimeout(() => $("#acctOpen")?.scrollIntoView({block: "center"}), 300); }
+    if (id === "addStart"){ const label = $("#addLabel").value.trim(); if (!label) return toast("Đặt tên gợi nhớ cho tài khoản trước");
+      await postJ("/api/accounts/add", {label}); await loadAccount(); acctPoll(true); }
+    if (id === "addOpen" && ACC.data?.add?.url){ window.open(ACC.data.add.url, "_blank", "noopener"); setTimeout(() => $("#addCode")?.focus(), 300); }
+    if (id === "addSend"){ const code = $("#addCode").value.trim(); if (!code) return toast("Dán mã vào ô trước");
+      await postJ("/api/accounts/code", {code}); await loadAccount(); acctPoll(true); }
+    if (id === "addCancel"){ await postJ("/api/accounts/cancel", {}); await loadAccount(); }
+    if (id === "acctStart"){ await postJ("/api/auth/login", {email: $("#acctEmail").value.trim()}); await loadAccount(); acctPoll(true); }
+    if (id === "acctCopy" && ACC.data?.login?.url){ await navigator.clipboard.writeText(ACC.data.login.url); toast("Đã copy link — dán vào cửa sổ ẩn danh (⌘⇧N)"); }
+    if (id === "acctOpen" && ACC.data?.login?.url){ window.open(ACC.data.login.url, "_blank", "noopener"); setTimeout(() => $("#acctCode")?.focus(), 300); }
+    if (id === "acctSend"){ const code = $("#acctCode").value.replace(/\s+/g, ""); if (!code) throw new Error("Dán mã từ trang Claude vào ô trước");
+      const b = $("#acctSend"); b.disabled = true; b.textContent = "Đang gửi…";
+      await postJ("/api/auth/code", {code}); await loadAccount(); acctPoll(true); }
+    if (id === "acctCancel"){ await postJ("/api/auth/cancel", {}); acctPoll(false); await loadAccount(); }
+    if (id === "acctLogout"){
+      if (!confirm("Đăng xuất Claude Code? Cả terminal cũng sẽ bị đăng xuất, phải đăng nhập lại mới chạy được.")) return;
+      ACC.data = await postJ("/api/auth/logout", {}); renderAccount(); loadUsage(true);
+    }
+  }catch(err){ ACC.err = err.message || String(err); renderAcctDlg(true); toast(ACC.err); } // toast bị hộp thoại che: hiện lỗi ngay trong hộp
+});
+$("#acctBody").addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  const btn = {acctCode: "#acctSend", addCode: "#addSend", addLabel: "#addStart"}[e.target.id];
+  if (btn){ e.preventDefault(); $(btn)?.click(); }
+});
+$("#acctDlg").addEventListener("close", () => { const busy = ["waiting", "starting", "verifying"];
+  if (!busy.includes(ACC.data?.login?.state) && !busy.includes(ACC.data?.add?.state)) acctPoll(false); });
+
+/* ---------------- hạn mức gói Claude: còn bao nhiêu % và khi nào làm mới ---------------- */
+const USG = {data: null};
+const UWIN = {five_hour: "Phiên 5h", seven_day: "Tuần"};
+async function loadUsage(refresh){
+  try{ USG.data = await getJ("/api/usage" + (refresh ? "?refresh=1" : "")); USG.skew = Date.now() / 1000 - USG.data.now; renderUsage(); }
+  catch{ /* server cũ chưa có /api/usage: ẩn */ }
+}
+function untilText(sec){
+  if (sec <= 0) return "đang làm mới";
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.ceil(sec % 3600 / 60);
+  return d ? `${d} ngày ${h}g` : h ? `${h}g${String(m % 60).padStart(2, "0")}p` : `${m} phút`;
+}
+function resetLabel(ts){
+  const d = new Date(ts * 1000), now = new Date(), sameDay = d.toDateString() === now.toDateString();
+  const hm = d.toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit"});
+  return sameDay ? hm : d.toLocaleDateString("vi-VN", {weekday: "short", day: "2-digit", month: "2-digit"}) + " " + hm;
+}
+function renderUsage(){
+  const u = USG.data, box = $("#usage"); if (!u) return;
+  box.classList.toggle("busy", !!u.refreshing);
+  const now = Date.now() / 1000 - (USG.skew || 0);
+  const wins = Object.entries(u.windows || {}).filter(([k]) => UWIN[k]);
+  const k = u.kiro, kiroChip = k ? `<span class="ov kiro${k.limit && k.cost >= k.limit ? " low" : ""}" title="Kiro qua 9router hôm nay (nhân viên + Hermes): $${k.cost} · ${k.requests} request · ${Math.round(k.prompt_tokens / 1e6 * 10) / 10}M token vào${k.limit ? " · ngưỡng $" + k.limit : ""}">🟠 Kiro $${Math.round(k.cost)}</span>` : "";
+  if (!wins.length){ box.hidden = !kiroChip; box.innerHTML = kiroChip; if (u.refreshing) setTimeout(loadUsage, 4000); return; }
+  if (wins.some(([, w]) => w.resetsAt && w.resetsAt < now) && !u.refreshing) return loadUsage(true); // vừa qua giờ làm mới
+  box.hidden = false;
+  box.innerHTML = wins.map(([k, w]) => { const left = Math.max(0, 100 - w.used), cls = left < 15 ? "low" : left < 40 ? "mid" : "";
+    return `<span class="uw ${cls}"><span class="ul">${UWIN[k]}</span><span class="bar"><i style="width:${left}%"></i></span><b>${left}%</b>` +
+           (w.resetsAt ? `<span class="ur">↻ ${resetLabel(w.resetsAt)}</span>` : "") + `</span>`; }).join("") +
+    (u.overage ? `<span class="ov">💳 credit</span>` : "") + kiroChip;
+  const lines = Object.entries(u.windows).map(([k, w]) => `${UWIN[k] || (w.label ? "Tuần · " + w.label : k)}: đã dùng ${w.used}%, còn ${100 - w.used}%` +
+    (w.resetsAt ? ` · làm mới ${resetLabel(w.resetsAt)} (sau ${untilText(w.resetsAt - now)})` : ""));
+  const age = Math.round((now - u.at) / 60);
+  if (u.overage) lines.unshift("💳 Đã hết hạn mức gói, đang trừ vào credit (extra usage)\n");
+  box.title = lines.join("\n") + `\n\nCập nhật ${age < 1 ? "vừa xong" : age + " phút trước"}${u.refreshing ? " · đang làm mới…" : ""} · bấm để làm mới`;
+  if (u.refreshing) setTimeout(loadUsage, 4000);
+}
+$("#usage").onclick = () => { $("#usage").classList.add("busy"); loadUsage(true); };
+
+/* ---------------- chọn nhiều phiên: gộp tóm tắt / xoá ---------------- */
+function setSelMode(on){
+  S.selMode = on; if (!on){ S.sel.clear(); S.lastPick = null; }
+  $("#btnSelect").classList.toggle("on", on); $("#sessions").classList.toggle("selmode", on); renderSessions(); updateSelBar();
+}
+function pickSession(id, range){
+  if (!S.selMode){ S.selMode = true; $("#btnSelect").classList.add("on"); $("#sessions").classList.add("selmode"); }
+  const order = [...document.querySelectorAll("#sessions .sess")].map(x => x.dataset.id);
+  if (range && S.lastPick && order.includes(S.lastPick)){ // Shift + click: chọn cả đoạn
+    const [a, b] = [order.indexOf(S.lastPick), order.indexOf(id)].sort((x, y) => x - y);
+    order.slice(a, b + 1).forEach(x => S.sel.add(x));
+  } else S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id);
+  S.lastPick = id; renderSessions(); updateSelBar();
+}
+function updateSelBar(){
+  const n = S.sel.size; $("#selBar").hidden = !S.selMode;
+  $("#selBar .n").textContent = n ? `Đã chọn ${n}` : "Bấm để chọn phiên";
+  $("#selMerge").disabled = n < 2 || n > 5; $("#selMerge").title = n > 5 ? "Gộp tối đa 5 phiên" : "Tóm tắt ý chính của 2–5 phiên cùng chủ đề";
+  $("#selDel").disabled = !n;
+}
+$("#btnSelect").onclick = () => setSelMode(!S.selMode);
+{ const mm = $("#moreMenu");
+  $("#btnMore").onclick = e => { e.stopPropagation(); mm.hidden = !mm.hidden; };
+  mm.addEventListener("click", () => setTimeout(() => mm.hidden = true));
+  document.addEventListener("click", e => { if (!mm.hidden && !e.target.closest("#moreMenu, #btnMore")) mm.hidden = true; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") mm.hidden = true; });
+  $("#btnBg").onclick = () => { localStorage.setItem("ccd-show-bg", localStorage.getItem("ccd-show-bg") === "1" ? "0" : "1"); renderSessions(); }; }
+$("#selCancel").onclick = () => setSelMode(false);
+const fmtT = t => t ? new Date(t * 1000).toLocaleString("vi-VN", {hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit"}) : "—";
+async function renderDevices(){
+  const b = $("#devBody"); b.innerHTML = '<div class="muted pad">Đang tải…</div>';
+  let j; try { j = await getJ("/api/remote/devices"); } catch (e) { b.innerHTML = '<div class="muted pad">Lỗi: ' + esc(e.message) + "</div>"; return; }
+  const ds = j.devices || [], live = ds.filter(d => !d.revoked_at && !d.current).length;
+  b.innerHTML = (ds.length ? "" : '<div class="muted pad">Chưa có thiết bị nào đăng nhập từ xa (máy Mac này không cần đăng nhập).</div>') +
+    ds.map(d => `<div class="dv${d.revoked_at ? " off" : ""}"><div class="grow"><b>${esc(d.name)}</b>${d.current ? '<span class="me">máy này</span>' : ""}
+      <div class="muted">${esc([d.ip, (d.country || "").toUpperCase(), d.email].filter(Boolean).join(" · "))}</div>
+      <div class="muted">Đăng nhập ${fmtT(d.first)} · dùng gần nhất ${fmtT(d.last)}${d.revoked_at ? " · đã đăng xuất " + fmtT(d.revoked_at) : ""}</div></div>
+      ${d.revoked_at ? "" : `<button data-rev="${esc(d.id)}" class="danger">Đăng xuất</button>`}</div>`).join("") +
+    (live ? `<div style="margin-top:12px;text-align:right"><button id="devOthers" class="danger">Đăng xuất ${live} máy khác</button></div>` : "") +
+    '<div class="muted" style="margin-top:10px;font-size:12px">Thấy máy lạ: Đăng xuất máy đó rồi đổi PIN. Máy bị đăng xuất phải nhập PIN lại.</div>';
+}
+$("#btnDevices").onclick = () => { $("#devDlg").showModal(); renderDevices(); };
+$("#devClose").onclick = () => $("#devDlg").close();
+$("#devBody").addEventListener("click", async e => {
+  const r = e.target.closest("[data-rev]"), o = e.target.closest("#devOthers");
+  if (!r && !o) return;
+  try {
+    const j = await postJ("/api/remote/devices/revoke", r ? {id: r.dataset.rev} : {others: true});
+    toast(j.revoked ? `Đã đăng xuất ${j.revoked} thiết bị` : "Không có gì để đăng xuất");
+    if (j.self) return location.reload();
+    renderDevices();
+  } catch (err) { toast("Lỗi: " + err.message); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && S.selMode && !S.running && !document.querySelector("dialog[open]")) setSelMode(false); });
+const sessTitle = id => (S.sessions.find(s => s.id === id) || {}).title || id.slice(0, 8);
+
+$("#selDel").onclick = async () => {
+  const ids = [...S.sel]; if (!ids.length) return;
+  if (S.running && ids.includes(S.sessionId)) return toast("Phiên đang chạy, đợi xong rồi xoá");
+  const list = ids.slice(0, 6).map(id => "• " + sessTitle(id).slice(0, 70)).join("\n") + (ids.length > 6 ? `\n… và ${ids.length - 6} phiên khác` : "");
+  if (!confirm(`Chuyển ${ids.length} phiên vào Thùng rác?\n\n${list}\n\nKhôi phục được bằng nút Hoàn tác hoặc trong Thùng rác (thư mục "CC Desk - phiên đã xoá").`)) return;
+  try{
+    const r = await postJ("/api/sessions/delete", {ids});
+    const gone = new Set(r.deleted);
+    S.sessions = S.sessions.filter(s => !gone.has(s.id)); S.search.hits = S.search.hits.filter(s => !gone.has(s.id));
+    if (gone.has(S.sessionId)){ S.sessionId = null; S.touched = []; $("#msgs").innerHTML = ""; $("#chatTitle").textContent = "Chọn một phiên bên trái hoặc bấm “+ Mới”"; }
+    setSelMode(false);
+    showUndo(`Đã chuyển ${gone.size} phiên vào Thùng rác`, async () => {
+      const x = await postJ("/api/sessions/restore", {moved: r.moved}); await loadSessions(); toast(`Đã khôi phục ${x.restored ? gone.size : 0} phiên`);
+    });
+  }catch(e){ toast(e.message); }
+};
+function showUndo(msg, fn){
+  const bar = $("#undoBar"); bar.querySelector(".msg").textContent = msg; bar.hidden = false; clearTimeout(showUndo._t);
+  $("#undoBtn").onclick = async () => { bar.hidden = true; try{ await fn(); }catch(e){ toast(e.message); } };
+  showUndo._t = setTimeout(() => bar.hidden = true, 12000);
+}
+
+$("#selMerge").onclick = async () => {
+  const ids = [...S.sel]; if (ids.length < 2) return;
+  const btn = $("#selMerge"); btn.disabled = true; btn.textContent = "Đang gộp…";
+  await runMerge(ids);
+  btn.textContent = "🧩 Gộp tóm tắt"; updateSelBar();
+};
+/* gộp nhiều phiên, hoặc tóm tắt 1 phiên dài để chuyển sang phiên mới (đỡ đọc lại ngữ cảnh khổng lồ mỗi lượt) */
+async function runMerge(ids){
+  detach();
+  if (!needAI("text")) return;
+  const single = ids.length === 1, cwd0 = S.cwd;
+  podStop(); S.sessionId = null; S.touched = []; S.ctx = 0; renderCtx();
+  $("#chatTitle").textContent = single ? "🧩 Tóm tắt phiên" : `🧩 Gộp ${ids.length} phiên`; $("#chatCwd").textContent = "";
+  $("#msgs").innerHTML = "";
+  const wait = addNote((single ? "AI (Gemini, không tốn token Claude) đang tóm tắt phiên…\n" : `AI đang đọc ${ids.length} phiên, kiểm tra cùng chủ đề và tóm tắt…\n`) + ids.map((id, i) => `[${i+1}] ${sessTitle(id)}`).join("\n"));
+  try{
+    const r = await postJ("/api/sessions/merge", {ids});
+    wait.remove();
+    $("#chatTitle").textContent = "🧩 " + r.title;
+    const src = el("div", "merge-src");
+    src.innerHTML = `Gộp từ ${r.sources.length} phiên: <ol>${r.sources.map(m => `<li><a href="#" data-open="${esc(m.id)}">${esc(m.title)}</a> <span class="tag">${esc(basename(m.cwd))}</span></li>`).join("")}</ol>`;
+    $("#msgs").append(src);
+    addAssistant(r.markdown);
+    const acts = el("div", "merge-acts");
+    acts.innerHTML = `<button class="primary" data-m="new">➕ Phiên mới từ tóm tắt</button><button data-m="file">📄 Mở file .md</button>`;
+    $("#msgs").append(acts);
+    acts.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.m === "file"){ document.body.classList.remove("noview"); openDir(r.path.replace(/\/[^/]+$/, "")); preview(r.path); }
+      if (b.dataset.m === "new"){ S.sessionId = null; S.cwd = r.sources[0].cwd || CFG.home; $("#chatCwd").textContent = S.cwd; applyPrefs(S.cwd);
+        ta.value = `Bối cảnh từ các phiên trước (đã tóm tắt, chi tiết trong ${r.path}):\n\n${r.markdown}\n\n---\nViệc tiếp theo: `;
+        autosize(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); toast("Đã điền tóm tắt vào ô nhập, viết tiếp yêu cầu rồi gửi"); } };
+    src.onclick = e => { const a = e.target.closest("a[data-open]"); if (a){ e.preventDefault(); openSession(a.dataset.open); } };
+    setSelMode(false); scrollEnd();
+    if (single) acts.querySelector('[data-m="new"]').click(); // tóm tắt 1 phiên: điền sẵn luôn vào phiên mới
+  }catch(e){ wait.remove(); addNote("🧩 " + e.message, "note err"); S.cwd = cwd0; }
+}
+
+/* ngữ cảnh phiên: mỗi tin nhắn claude đọc lại toàn bộ → phiên dài ngốn hạn mức. Đo + cảnh báo + 1 nút chuyển phiên mới */
+const CTX_WARN = 150000;
+S.ctx = 0; S.ctxDismiss = store.get("ctxDismiss", {});
+function renderCtx(){
+  const n = S.ctx || 0, bar = $("#ctxWarn"), meter = $("#ctxMeter");
+  meter.hidden = !n; meter.textContent = `Ngữ cảnh ${fmtTok(n)}`;
+  meter.className = n > CTX_WARN * 2 ? "bad" : n > CTX_WARN ? "mid" : "";
+  meter.title = `Mỗi tin nhắn, Claude đọc lại ~${fmtTok(n)} token của phiên này. Phiên càng dài càng tốn hạn mức.`;
+  const show = n > CTX_WARN && S.sessionId && !S.running && !S.ctxDismiss[S.sessionId];
+  bar.hidden = !show;
+  if (show) bar.querySelector(".msg").innerHTML = `⚠ Phiên này đã dài: mỗi tin nhắn Claude đọc lại <b>~${fmtTok(n)} token</b> → tốn hạn mức rất nhanh. Nên tóm tắt rồi làm tiếp ở phiên mới.`;
+}
+$("#ctxWarn").onclick = async e => {
+  const a = e.target.closest("button")?.dataset.c; if (!a) return;
+  if (a === "later"){ S.ctxDismiss[S.sessionId] = 1; store.set("ctxDismiss", S.ctxDismiss); renderCtx(); }
+  if (a === "compact"){ ta.value = "/compact"; send(); }
+  if (a === "new" && S.sessionId) runMerge([S.sessionId]);
+};
+let searchTimer;
+$("#filter").oninput = () => {
+  renderSessions(); clearTimeout(searchTimer);
+  const q = $("#filter").value.trim().toLowerCase(); if (q.length < 2) return;
+  searchTimer = setTimeout(async () => {
+    try{ const hits = await getJ("/api/search?q=" + encodeURIComponent(q));
+      if ($("#filter").value.trim().toLowerCase() === q){ S.search = {q, hits}; renderSessions(); } }
+    catch(e){ toast(e.message); }
+  }, 350);
+};
+
+/* chế độ quyền + model nhớ theo từng thư mục dự án */
+function applyPrefs(cwd){
+  const p = store.get("prefs", {})[cwd] || {};
+  $("#mode").value = p.mode || "acceptEdits"; $("#model").value = p.model ?? "";
+  if (!$("#mode").value) $("#mode").value = "acceptEdits";
+}
+function savePrefs(){
+  const all = store.get("prefs", {}); all[S.cwd] = {mode: $("#mode").value, model: $("#model").value}; store.set("prefs", all);
+}
+$("#mode").onchange = $("#model").onchange = savePrefs;
+
+async function openSession(id){
+  if (S.running && id === S.sessionId) return;
+  detach();
+  try{
+    const d = await getJ("/api/session?id=" + encodeURIComponent(id));
+    podStop(); S.sessionId = d.id; S.cwd = d.cwd || CFG.home; S.touched = d.touched || []; S.ctx = d.context_tokens || 0; setTimeout(renderCtx);
+    $("#chatTitle").textContent = d.title; $("#chatCwd").textContent = S.cwd;
+    $("#msgs").innerHTML = "";
+    if (d.truncated) addNote(`Phiên dài, chỉ hiện ${d.messages.length} mục cuối.`);
+    for (const m of d.messages) m.role==="user" ? addUser(m.text) : m.role==="assistant" ? addAssistant(m.text) : addTool(m.name, m.summary);
+    scrollEnd(); renderSessions(); openDir(S.cwd); applyPrefs(S.cwd); $("#ta").focus();
+  }catch(e){ return toast(e.message); }
+  attachActive();
+}
+$("#btnNew").onclick = () => {
+  detach();
+  const dir = prompt("Thư mục làm việc cho phiên mới:", S.cwd || CFG.home); if (!dir) return;
+  S.sessionId = null; S.cwd = dir.trim(); S.touched = [];
+  $("#msgs").innerHTML = ""; $("#chatTitle").textContent = "Phiên mới"; $("#chatCwd").textContent = S.cwd;
+  renderSessions(); openDir(S.cwd); applyPrefs(S.cwd); $("#ta").focus();
+};
+
+/* ---------------- messages ---------------- */
+function addUser(text){ const d = el("div","msg user"); d.textContent = text; d._text = text; $("#msgs").append(d); return d; }
+function addAssistant(text){
+  const d = el("div","msg asst"), body = el("div","md"); body.innerHTML = md(text); d.append(body);
+  const bar = el("div","acts"); bar.innerHTML = `<button data-a="copy">Copy</button><button data-a="tts">🔊 Nghe</button><button data-a="podcast" title="Nghe nối tiếp từ câu này đến hết phiên">🎧 Từ đây</button><button data-a="video">🎬 Video</button>`;
+  d.append(bar); d._text = text; $("#msgs").append(d); renderMermaid(body); return d;
+}
+function toolLabel(name){ const m = /^mcp__(.+?)__(.+)$/.exec(name || ""); return m ? `${esc(m[2])} <small>· ${esc(m[1].replace(/^claude_ai_/, ""))}</small>` : esc(name); }
+function addTool(name, summary){ const d = el("div","tool"); d.innerHTML = `<span class="tn">${toolLabel(name)}</span> ${esc(summary)}`; d.title = summary||""; $("#msgs").append(d); }
+function addNote(t, cls="note"){ const d = el("div", cls); d.textContent = t; $("#msgs").append(d); return d; }
+function selectionIn(node){ const s = getSelection(); return s && String(s).trim() && node.contains(s.anchorNode) ? String(s) : ""; }
+$("#msgs").onclick = e => {
+  const b = e.target.closest(".acts button"); if (!b) return;
+  const msg = b.closest(".msg"); const text = selectionIn(msg) || msg._text;
+  if (b.dataset.a === "copy") navigator.clipboard.writeText(msg._text).then(() => toast("Đã copy"));
+  if (b.dataset.a === "tts") speak(text);
+  if (b.dataset.a === "video") makeVideo(text);
+  if (b.dataset.a === "podcast") podcast(msg);
+};
+function toolSummary(i){ i = i||{}; const v = i.file_path||i.notebook_path||i.command||i.pattern||i.url||i.query||i.path||i.description||i.prompt||"";
+  return String(v).replace(/\s+/g," ").slice(0,160); }
+
+/* ---------------- composer / run ---------------- */
+const ta = $("#ta");
+function autosize(){ ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, innerHeight*0.45) + "px"; }
+ta.addEventListener("input", autosize);
+ta.addEventListener("keydown", e => { if ((e.metaKey||e.ctrlKey) && e.key === "Enter"){ e.preventDefault(); send(); } });
+
+/* lịch sử prompt: ↑ ở đầu ô (hoặc ô trống) gọi prompt cũ, ↓ ở dòng cuối đi tới, quá mới nhất thì trả lại bản nháp */
+const HIST_MAX = 200, H_ = {i:null, draft:""};
+function pushHistory(p){ const h = store.get("history", []).filter(x => x !== p); h.push(p); store.set("history", h.slice(-HIST_MAX)); }
+function setTa(v, caretEnd){ ta.value = v; autosize(); const c = caretEnd ? v.length : 0; ta.setSelectionRange(c, c); }
+ta.addEventListener("keydown", e => {
+  if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.isComposing || ta.selectionStart !== ta.selectionEnd) return;
+  const h = store.get("history", []); if (!h.length) return;
+  if (e.key === "ArrowUp" && (H_.i !== null || !ta.value || ta.selectionStart === 0)){
+    if (H_.i === null){ H_.draft = ta.value; H_.i = h.length; }
+    if (H_.i === 0) return e.preventDefault();
+    e.preventDefault(); H_.i--; setTa(h[H_.i], false);
+  } else if (e.key === "ArrowDown" && H_.i !== null && !ta.value.slice(ta.selectionEnd).includes("\n")){
+    e.preventDefault(); H_.i++;
+    if (H_.i >= h.length){ H_.i = null; setTa(H_.draft, true); } else setTa(h[H_.i], true);
+  }
+});
+ta.addEventListener("input", () => { H_.i = null; });
+
+/* dán / kéo-thả ảnh (hoặc file bất kỳ): lưu vào <cwd>/.ccdesk/uploads rồi chèn đường dẫn để Claude đọc */
+async function attachFiles(files){
+  for (const f of files){
+    setStatus(`Đang đính kèm ${f.name || "ảnh"}…`);
+    try{
+      const name = f.name && f.name !== "image.png" ? f.name : "screenshot." + ((f.type || "image/png").split("/")[1] || "png").replace("jpeg", "jpg");
+      const {path} = await postJ("/api/upload", {cwd: S.cwd, name, data: await blobToB64(f)});
+      const label = f.type.startsWith("image/") ? "ảnh" : "file";
+      const pre = ta.value && !/\s$/.test(ta.value.slice(0, ta.selectionStart)) ? " " : "";
+      ta.setRangeText(`${pre}[${label} đính kèm: ${path}] `, ta.selectionStart, ta.selectionEnd, "end"); autosize(); ta.focus();
+      setStatus("");
+    }catch(err){
+      const m = /not found|404/.test(err.message) ? "server app.py đang chạy là bản cũ, hãy tắt (Ctrl+C) rồi chạy lại python3 app.py" : err.message;
+      setStatus("Đính kèm lỗi: " + m); toast("Đính kèm lỗi: " + m);
+    }
+  }
+}
+ta.addEventListener("paste", e => {
+  const cd = e.clipboardData; if (!cd) return;
+  let files = [...(cd.files || [])];
+  if (!files.length) files = [...(cd.items || [])].filter(i => i.kind === "file").map(i => i.getAsFile()).filter(Boolean);
+  if (!files.length) return;
+  e.preventDefault(); attachFiles(files);
+});
+const comp = $("#composer");
+comp.addEventListener("dragover", e => { if ([...e.dataTransfer.types].includes("Files")){ e.preventDefault(); comp.classList.add("drop"); } });
+comp.addEventListener("dragleave", e => { if (!comp.contains(e.relatedTarget)) comp.classList.remove("drop"); });
+comp.addEventListener("drop", e => { comp.classList.remove("drop"); const files = [...e.dataTransfer.files];
+  if (files.length){ e.preventDefault(); attachFiles(files); } });
+
+/* Alt+E: mở nhanh file Claude vừa sửa gần nhất (e.code để chạy cả trên bàn phím Mac, nơi Option+E là phím dấu) */
+document.addEventListener("keydown", e => {
+  if (!e.altKey || e.metaKey || e.ctrlKey || e.code !== "KeyE") return;
+  e.preventDefault();
+  if (!S.touched.length) return toast("Claude chưa sửa file nào trong phiên này");
+  document.body.classList.remove("noview"); preview(S.touched[0]);
+});
+/* ---------------- layout: kéo để đổi kích thước, thu gọn panel (nhớ trong trình duyệt) ---------------- */
+const LAYOUT_DEF = {sw: null, vw: null, lh: null, noside: false, nolist: false}; // null = theo CSS: 2 bên bằng nhau
+const LY = {...LAYOUT_DEF, ...store.get("layout", {})};
+function applyLayout(){
+  const b = document.body.style;
+  LY.sw ? b.setProperty("--sw", LY.sw + "px") : b.removeProperty("--sw");
+  LY.vw ? b.setProperty("--vw", LY.vw + "px") : b.removeProperty("--vw");
+  LY.lh ? b.setProperty("--lh", LY.lh + "px") : b.removeProperty("--lh");
+  document.body.classList.toggle("noside", LY.noside);
+  document.body.classList.toggle("nolist", LY.nolist);
+  $("#btnShowSide").hidden = !LY.noside;
+  $("#vListToggle").textContent = LY.nolist ? "▸" : "▾";
+}
+const saveLayout = () => store.set("layout", LY);
+function dragResize(handle, key, calc, rows){
+  // pointer capture: kéo qua iframe của viewer hay ra ngoài cửa sổ vẫn không bị mất
+  handle.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); handle.setPointerCapture?.(e.pointerId);
+    handle.classList.add("on"); document.body.classList.add("resizing"); if (rows) document.body.classList.add("rows");
+    const move = ev => { LY[key] = Math.round(calc(ev)); applyLayout(); };
+    const up = () => { handle.classList.remove("on"); document.body.classList.remove("resizing", "rows");
+      handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); handle.removeEventListener("pointercancel", up); saveLayout(); };
+    handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up);
+  });
+  handle.addEventListener("dblclick", () => { LY[key] = LAYOUT_DEF[key]; applyLayout(); saveLayout(); });
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+dragResize($('aside .rz'), "sw", e => clamp(e.clientX, 200, Math.min(560, innerWidth * .4)));
+dragResize($('#viewer .rz'), "vw", e => clamp(innerWidth - e.clientX, 240, innerWidth - (LY.noside ? 0 : $("aside").offsetWidth) - 360));
+dragResize($("#vSplit"), "lh", e => clamp(e.clientY - $("#vList").getBoundingClientRect().top, 40, innerHeight - 220), true);
+const toggleSide = () => { LY.noside = !LY.noside; applyLayout(); saveLayout(); };
+$("#btnHideSide").onclick = $("#btnShowSide").onclick = toggleSide;
+$("#vListToggle").onclick = () => { LY.nolist = !LY.nolist; applyLayout(); saveLayout(); };
+document.addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "b"){ e.preventDefault(); toggleSide(); } });
+applyLayout();
+
+/* ---------------- gợi ý trong ô nhập: "/" ở đầu prompt = lệnh/skill, "@" = file trong thư mục dự án ---------------- */
+const AC = {open: false, items: [], i: 0, kind: null, start: 0, cmds: null, cmdsCwd: null, seq: 0, timer: null};
+async function loadCommands(){
+  if (AC.cmds && AC.cmdsCwd === S.cwd && Date.now() - AC.cmdsAt < 15000) return AC.cmds;
+  try{ AC.cmds = await getJ("/api/commands?cwd=" + encodeURIComponent(S.cwd)); AC.cmdsCwd = S.cwd; AC.cmdsAt = Date.now(); AC.err = ""; }
+  catch(e){ AC.cmds = []; AC.err = /not found|404/.test(e.message) ? "app.py đang chạy là bản cũ, hãy tắt rồi chạy lại" : e.message; }
+  return AC.cmds;
+}
+function acToken(){
+  const before = ta.value.slice(0, ta.selectionStart);
+  let m = /^\/([^\s]*)$/.exec(before);
+  if (m) return {kind: "/", q: m[1], start: 0};
+  m = /(^|\s)@([^\s]*)$/.exec(before);
+  if (m) return {kind: "@", q: m[2], start: before.length - m[2].length - 1};
+  return null;
+}
+function acClose(){ AC.open = false; AC.items = []; $("#ac").hidden = true; }
+AC.cmdsAt = 0;
+function acRender(){
+  if (!AC.items.length){
+    if (AC.kind !== "/"){ acClose(); return; }
+    AC.open = false; $("#ac").hidden = false; // vẫn hiện để anh biết vì sao không có gợi ý
+    $("#ac").innerHTML = `<div class="empty">${esc(AC.err || "Không có lệnh / skill nào khớp")}</div>`; return;
+  }
+  AC.open = true; const box = $("#ac"); box.hidden = false;
+  box.innerHTML = `<div class="hd">${AC.kind === "/" ? "Lệnh / skill" : "File trong " + esc(basename(S.cwd))} · ↑↓ chọn · Tab/Enter chèn · Esc đóng</div>` +
+    AC.items.map((it, j) => AC.kind === "/"
+      ? `<div class="it ${j === AC.i ? "on" : ""}" data-j="${j}"><b>/${esc(it.name)}</b><span class="d">${esc(it.desc)}</span><span class="src">${esc(it.src)}</span></div>`
+      : `<div class="it ${j === AC.i ? "on" : ""}" data-j="${j}"><b>${it.endsWith("/") ? "📁" : ICON[ext(it)] || "📄"} ${esc(basename(it.replace(/\/$/, "")))}${it.endsWith("/") ? "/" : ""}</b><span class="d">${esc(it)}</span></div>`).join("");
+  box.querySelector(".it.on")?.scrollIntoView({block: "nearest"});
+}
+async function acUpdate(){
+  const t = acToken(); if (!t){ acClose(); return; }
+  AC.kind = t.kind; AC.start = t.start; const seq = ++AC.seq;
+  if (t.kind === "/"){
+    const q = t.q.toLowerCase(), all = await loadCommands(); if (seq !== AC.seq) return;
+    // "plugin:tên" khớp cả theo phần tên sau dấu ":" (gõ /fe ra anthropic-skills:fe-code-review)
+    const starts = c => { const n = c.name.toLowerCase(); return n.startsWith(q) || n.split(":").pop().startsWith(q); };
+    const pre = all.filter(starts), mid = all.filter(c => !starts(c) && (c.name + " " + c.desc).toLowerCase().includes(q));
+    AC.items = [...pre, ...mid].slice(0, 120);
+  } else {
+    clearTimeout(AC.timer);
+    await new Promise(r => AC.timer = setTimeout(r, 120)); if (seq !== AC.seq) return;
+    try{ AC.items = await getJ(`/api/files?cwd=${encodeURIComponent(S.cwd)}&q=${encodeURIComponent(t.q)}`); }catch{ AC.items = []; }
+    if (seq !== AC.seq) return;
+  }
+  AC.i = 0; acRender();
+}
+function acAccept(j = AC.i){
+  const it = AC.items[j]; if (!it) return;
+  const end = ta.selectionStart, rest = ta.value.slice(end).replace(/^[^\s]*/, "");
+  const ins = AC.kind === "/" ? "/" + it.name + " " : "@" + it + (it.endsWith("/") ? "" : " ");
+  ta.value = ta.value.slice(0, AC.start) + ins + rest; const c = AC.start + ins.length; ta.setSelectionRange(c, c);
+  autosize(); ta.focus(); acClose();
+  if (AC.kind === "@" && it.endsWith("/")) acUpdate(); // vào thư mục: gợi ý tiếp bên trong
+}
+// capture: chạy trước bộ xử lý ↑/↓ lịch sử prompt
+ta.addEventListener("keydown", e => {
+  if (!AC.open || e.isComposing) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); e.stopImmediatePropagation();
+    AC.i = (AC.i + (e.key === "ArrowDown" ? 1 : -1) + AC.items.length) % AC.items.length; acRender(); }
+  else if ((e.key === "Enter" && !e.metaKey && !e.ctrlKey && !e.shiftKey) || e.key === "Tab"){ e.preventDefault(); e.stopImmediatePropagation(); acAccept(); }
+  else if (e.key === "Escape"){ e.preventDefault(); e.stopImmediatePropagation(); acClose(); }
+}, true);
+ta.addEventListener("input", acUpdate);
+ta.addEventListener("click", acUpdate);
+ta.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== ta) acClose(); }, 150));
+$("#ac").addEventListener("mousedown", e => { const it = e.target.closest(".it"); if (it){ e.preventDefault(); acAccept(+it.dataset.j); } });
+
+/* lệnh chạy ngay trong CC Desk thay vì gửi cho claude -p */
+function localCommand(prompt){
+  const m = /^\/(\w[\w-]*)\s*(.*)$/s.exec(prompt); if (!m) return false;
+  const [, name, arg] = m;
+  if (name === "clear" || name === "new"){
+    podStop(); S.sessionId = null; S.touched = []; S.ctx = 0; renderCtx(); $("#msgs").innerHTML = ""; $("#chatTitle").textContent = "Phiên mới"; renderSessions();
+    addNote(`Phiên mới trong ${S.cwd}`); return true;
+  }
+  if (name === "model"){
+    const v = arg.trim().toLowerCase(), opt = [...$("#model").options].find(o => o.value && (o.value === v || o.textContent.toLowerCase() === v));
+    if (!v || !opt){ toast("Chọn model ở ô bên dưới, vd /model opus"); $("#model").focus(); return true; }
+    $("#model").value = opt.value; savePrefs(); toast("Model: " + opt.textContent); return true;
+  }
+  return false;
+}
+
+/* ---------------- chạy claude: stream từng token, hiện tiến trình như terminal ---------------- */
+const RUN = {t0: 0, timer: null, act: "", outTok: 0, msgTok: 0, blocks: {}, liveText: [], tools: {}, toolT: {}, renderQ: new Set(), gen: 0, ctrl: null};
+// claude chỉ báo output_tokens khi hết message: trong lúc stream thì ước lượng ~3.5 ký tự / token
+const estTok = t => { RUN.est = (RUN.est || 0) + t.length / 3.5; RUN.msgTok = Math.max(RUN.msgTok, Math.round(RUN.est)); };
+function fmtTok(n){ return n >= 1000 ? (n/1000).toFixed(1) + "k" : String(n); }
+function progress(act){
+  if (act !== undefined) RUN.act = act;
+  const sec = Math.floor((Date.now() - RUN.t0) / 1000), tok = RUN.outTok + RUN.msgTok;
+  $("#progress .act").textContent = RUN.act || "Đang chạy…";
+  $("#progress .meta").textContent = `(${sec >= 60 ? Math.floor(sec/60) + "m " : ""}${sec % 60}s${tok ? " · ↓ " + fmtTok(tok) + " tokens" : ""}${matchMedia("(max-width: 760px)").matches ? "" : " · Esc để dừng"})`;
+}
+function setRunning(on){
+  S.running = on; $("#btnSend").textContent = on ? "Gửi thêm" : "Gửi"; $("#btnStop").hidden = !on; $("#progress").hidden = !on; clearInterval(RUN.timer);
+  if (on){ Object.assign(RUN, {t0: Date.now(), outTok: 0, msgTok: 0, blocks: {}, liveText: [], tools: {}, toolT: {}, acked: new Set()}); setStatus(""); progress("Đang khởi động claude…");
+           RUN.timer = setInterval(() => progress(), 1000); }
+}
+const stopRun = () => S.runId && postJ("/api/stop", {run_id:S.runId}).catch(()=>{});
+$("#btnSend").onclick = send;
+$("#btnStop").onclick = stopRun;
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || !S.running || AC.open || document.querySelector("dialog[open]")) return;
+  e.preventDefault();
+  const card = document.querySelector(".perm:not(.done)");
+  if (card) return answerPerm(card, "deny");
+  stopRun(); progress("Đang dừng…");
+});
+
+async function send(){
+  const prompt = ta.value.trim(); if (!prompt) return;
+  if (S.running){ acClose(); if (localCommand(prompt)) return toast("Lệnh / chạy sau khi lượt này xong"); return sendMore(prompt); }
+  acClose();
+  if (localCommand(prompt)){ pushHistory(prompt); ta.value = ""; autosize(); return; }
+  if (!CFG.claude) return toast("Không tìm thấy lệnh claude trên máy");
+  pushHistory(prompt); H_.i = null; savePrefs();
+  addUser(prompt); ta.value = ""; autosize(); scrollEnd(); setRunning(true);
+  const g = beginRun();
+  try{ await follow(fetch("/api/run", {method:"POST", headers:H, signal:RUN.ctrl.signal, body:JSON.stringify({prompt, session_id:S.sessionId, cwd:S.cwd, mode:$("#mode").value, model:$("#model").value})})); }
+  catch(e){ if (g === RUN.gen) addNote("Lỗi: " + e.message, "note err"); }
+  if (g === RUN.gen) endRun();
+}
+// Mỗi lần theo dõi một lượt chạy có "thế hệ" riêng: tab chuyển sang phiên khác thì chỉ ngắt stream (detach),
+// lượt chạy vẫn tiếp tục trên server; phần cuối của lần theo dõi cũ không được đụng vào phiên mới.
+function beginRun(){ RUN.ctrl = new AbortController(); return ++RUN.gen; }
+function detach(){
+  if (!S.running) return;
+  RUN.gen++; RUN.ctrl?.abort();
+  finalizeLive(); setRunning(false); S.runId = null;
+  toast("Lượt chạy vẫn tiếp tục trên server · mở lại phiên đó để theo dõi");
+}
+// Gửi thêm khi claude đang chạy: claude nhận ở ranh giới tool kế tiếp (lệnh đang treo thì vẫn phải đợi lệnh đó xong / bấm Dừng).
+// Lượt vừa kết thúc (server báo ended) → giữ lại, tự gửi thành lượt mới khi lượt này xong.
+function queuedBubble(text){ const d = addUser(text); const q = el("span","q"); q.textContent = "⏳ đã xếp hàng · claude nhận sau bước đang chạy"; d.append(q); return d; }
+function markQueued(d, t){ const q = d?.querySelector(".q"); if (q) q.textContent = t; }
+async function sendMore(prompt){
+  pushHistory(prompt); H_.i = null; ta.value = ""; autosize();
+  const d = queuedBubble(prompt); d.dataset.mine = "1"; scrollEnd();
+  try{
+    if (!S.runId) throw new Error("ended");
+    const j = await postJ("/api/inject", {run_id:S.runId, text:prompt});
+    if (!j.ok) throw new Error("ended");
+    d.dataset.inj = j.id; delete d.dataset.mine;
+    if (RUN.acked?.has(j.id)) markQueued(d, "✓ claude đã nhận");
+  }catch(e){
+    delete d.dataset.mine; (RUN.later ||= []).push(prompt); markQueued(d, "⏳ gửi khi lượt này xong");
+  }
+}
+function endRun(){
+  document.querySelectorAll(".perm:not(.done)").forEach(c => markPerm(c, "lượt chạy đã kết thúc"));
+  finalizeLive(); setRunning(false); S.runId = null; scrollEnd(); loadSessions(); refreshFilesSoon(); renderCtx();
+  document.querySelectorAll(".msg.user[data-inj]").forEach(d => { if (!d.dataset.ok) markQueued(d, "⚠ claude chưa nhận tin này, gửi lại nếu cần"); });
+  const later = RUN.later || []; RUN.later = [];
+  if (later.length){ document.querySelectorAll(".msg.user .q").forEach(q => { if (q.textContent.startsWith("⏳ gửi khi")) q.parentNode.remove(); });
+    ta.value = later.join("\n\n"); autosize(); setTimeout(send, 300); }
+}
+async function readRun(r){ // NDJSON của /api/run hoặc /api/run/attach
+  if (!r.ok){ const j = await r.json().catch(()=>({})); const e = new Error(j.error || r.status); e.status = r.status; throw e; }
+  const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+  for(;;){
+    const {value, done} = await reader.read(); if (done) break;
+    buf += dec.decode(value, {stream:true}); let i;
+    while ((i = buf.indexOf("\n")) >= 0){ const line = buf.slice(0,i).trim(); buf = buf.slice(i+1); if (line) onEvent(line); }
+  }
+}
+// Lượt chạy sống ở server, không phụ thuộc tab: rớt kết nối thì nối lại từ sự kiện đã nhận (RUN.from);
+// server tự đổi tài khoản khi sắp hết hạn mức (ccd_continue) thì theo luôn lượt mới.
+async function follow(first){
+  Object.assign(RUN, {from: 0, exited: false, next: null});
+  let r = first, fails = 0;
+  for(;;){
+    try{ await readRun(await r); fails = 0; }
+    catch(e){
+      if (e.name === "AbortError") throw e;
+      if (e.status === 404) return addNote("Lượt chạy không còn trên server (server vừa khởi động lại?).", "note warn");
+      if (e.status || !S.runId || ++fails > 20) throw e; // lỗi từ server (vd phiên đang chạy ở tab khác) / chưa bắt đầu được
+    }
+    if (RUN.exited){
+      if (!RUN.next) return;
+      S.runId = RUN.next; Object.assign(RUN, {from: 0, exited: false, next: null}); finalizeLive();
+    } else await new Promise(ok => setTimeout(ok, fails ? 1500 : 300));
+    r = fetch(`/api/run/attach?rid=${encodeURIComponent(S.runId)}&from=${RUN.from}`, {headers:H, signal:RUN.ctrl.signal});
+  }
+}
+// mở phiên đang có lượt chạy (tab cũ đã đóng, tải lại trang, hoặc lượt do Hermes / Telegram giao): theo dõi tiếp
+async function attachActive(onlyMcp){
+  if (S.running || !S.sessionId) return;
+  const runs = await getJ("/api/runs").catch(() => []);
+  const j = runs.find(x => x.session_id === S.sessionId && (!onlyMcp || x.source === "mcp")); if (!j || S.running) return;
+  addNote(j.source === "mcp" ? "↻ Lượt này do Hermes / Telegram giao, đang chạy…" : "↻ Lượt chạy vẫn đang tiếp tục, theo dõi tiếp…");
+  setRunning(true); S.runId = j.run_id; const g = beginRun();
+  for (const a of j.asks || []) permCard(a.request_id, a.request, !!a.request?.agent_id);
+  // phần đã chạy nằm trong lịch sử phiên vừa tải; chỉ nhận sự kiện từ đây
+  try{ await follow(fetch(`/api/run/attach?rid=${encodeURIComponent(j.run_id)}&from=${j.events}`, {headers:H, signal:RUN.ctrl.signal})); }
+  catch(e){ if (g === RUN.gen) addNote("Lỗi: " + e.message, "note err"); }
+  if (g === RUN.gen) endRun();
+}
+async function showActiveRuns(){
+  const runs = (await getJ("/api/runs").catch(() => [])).filter(j => j.session_id && j.session_id !== S.sessionId);
+  if (!runs.length) return;
+  const d = addNote(`⏳ Đang có ${runs.length} lượt chạy: `, "note warn");
+  for (const j of runs){
+    const b = el("button"); b.textContent = (j.cwd.split("/").pop() || j.cwd) + (j.source === "mcp" ? " (Hermes)" : "") + (j.asks?.length ? " 🔐" : "");
+    b.title = j.cwd; b.onclick = () => openSession(j.session_id); d.append(" ", b);
+  }
+}
+
+// chỉ tự cuộn khi anh đang ở cuối, để đọc lại phía trên không bị kéo xuống
+const nearEnd = () => { const m = $("#msgs"); return m.scrollHeight - m.scrollTop - m.clientHeight < 120; };
+function renderLiveSoon(d){
+  RUN.renderQ.add(d); if (RUN.renderQ.size > 1) return;
+  requestAnimationFrame(() => { const stick = nearEnd();
+    RUN.renderQ.forEach(x => x.querySelector(".md").innerHTML = md(x._text)); RUN.renderQ.clear(); if (stick) scrollEnd(); });
+}
+function finalizeText(d, text){
+  d.classList.remove("live"); d._text = text; const body = d.querySelector(".md"); body.innerHTML = md(text);
+  const bar = el("div","acts"); bar.innerHTML = `<button data-a="copy">Copy</button><button data-a="tts">🔊 Nghe</button><button data-a="podcast" title="Nghe nối tiếp từ câu này đến hết phiên">🎧 Từ đây</button><button data-a="video">🎬 Video</button>`;
+  d.append(bar); renderMermaid(body);
+}
+function finalizeLive(){ // bị dừng giữa chừng: giữ phần đã nhận
+  for (const d of RUN.liveText) if (d.classList.contains("live")) finalizeText(d, d._text || "");
+  RUN.liveText = [];
+  for (const t of Object.values(RUN.tools)) if (t.classList.contains("run")){ t.classList.remove("run"); t.classList.add("fail"); }
+}
+function toolLine(name, summary, sub){
+  const d = el("div", "tool run" + (sub ? " sub" : "")); d.innerHTML = `<span class="tn">${toolLabel(name)}</span> <span class="sm">${esc(summary)}</span><span class="st"></span>`;
+  d.title = summary || ""; $("#msgs").append(d); return d;
+}
+const ACT_VERB = {Read:"Đang đọc", Write:"Đang ghi", Edit:"Đang sửa", MultiEdit:"Đang sửa", Bash:"Đang chạy", Grep:"Đang tìm", Glob:"Đang tìm file",
+                  WebFetch:"Đang tải", WebSearch:"Đang tìm web", Task:"Subagent", Agent:"Subagent", TodoWrite:"Cập nhật todo"};
+const actOf = (name, sum) => `${ACT_VERB[name] || name}${sum ? ": " + sum : "…"}`;
+
+function onStream(se, sub){
+  if (sub){ if (se.type === "content_block_start" && se.content_block?.type === "tool_use") progress(`Subagent → ${se.content_block.name}…`); return; }
+  const stick = nearEnd();
+  switch(se.type){
+    case "message_start": { RUN.outTok += RUN.msgTok; RUN.msgTok = 0; RUN.est = 0; RUN.blocks = {}; progress("Đang suy nghĩ…");
+      const u = se.message?.usage; if (u){ S.ctx = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); renderCtx(); }
+      break; }
+    case "content_block_start": {
+      const b = se.content_block || {}, k = se.index;
+      if (b.type === "text"){ const d = el("div","msg asst live"); d.append(el("div","md")); d._text = ""; $("#msgs").append(d);
+        RUN.blocks[k] = {type:"text", el:d}; RUN.liveText.push(d); progress("Đang viết…"); }
+      else if (b.type === "thinking"){ RUN.blocks[k] = {type:"thinking", el:null, text:""}; progress("Đang suy nghĩ…"); }
+      else if (b.type === "tool_use"){ RUN.blocks[k] = {type:"tool", json:"", id:b.id, name:b.name, el: toolLine(b.name, "", false)};
+        RUN.tools[b.id] = RUN.blocks[k].el; progress(`Chuẩn bị ${b.name}…`); }
+      break; }
+    case "content_block_delta": {
+      const bl = RUN.blocks[se.index], dl = se.delta || {}; if (!bl) break;
+      if (dl.type === "text_delta"){ bl.el._text += dl.text; renderLiveSoon(bl.el); estTok(dl.text); }
+      else if (dl.type === "thinking_delta" && dl.thinking){
+        if (!bl.el){ bl.el = el("details","think"); bl.el.innerHTML = `<summary>∴ Đang suy nghĩ…</summary><div></div>`; $("#msgs").append(bl.el); }
+        bl.text += dl.thinking; bl.el.querySelector("div").textContent = bl.text; estTok(dl.thinking); }
+      else if (dl.type === "input_json_delta"){ bl.json += dl.partial_json || ""; estTok(dl.partial_json || "");
+        const m = /"(?:file_path|command|pattern|url|query|path|description)"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(bl.json);
+        if (m){ const sm = m[1].replace(/\\n/g," ").replace(/\\(.)/g,"$1").slice(0,160); bl.el.querySelector(".sm").textContent = sm; progress(actOf(bl.name, sm)); } }
+      break; }
+    case "content_block_stop": { const bl = RUN.blocks[se.index]; if (bl?.type === "thinking" && bl.el) bl.el.querySelector("summary").textContent = "∴ Đã suy nghĩ (bấm để xem)"; break; }
+    case "message_delta": if (se.usage?.output_tokens) RUN.msgTok = se.usage.output_tokens; progress(); break;
+  }
+  if (stick) scrollEnd();
+}
+
+function onEvent(line){
+  let ev; try{ ev = JSON.parse(line); }catch{ RUN.from++; addNote(line); return; }
+  const sub = !!ev.parent_tool_use_id; // sự kiện từ subagent (Task/Agent)
+  if (ev.type !== "run") RUN.from++;
+  switch(ev.type){
+    case "run": S.runId = ev.run_id; RUN.from = ev.from || 0; break;
+    case "ccd_answered": {
+      const c = document.querySelector(`.perm[data-req="${CSS.escape(ev.request_id || "")}"]`);
+      if (c && !c.classList.contains("done")){
+        const what = ev.decision === "deny" ? "✗ từ chối" + (ev.message ? `: ${ev.message}` : "") : ev.decision === "always" ? "✓ luôn cho phép" : "✓ cho phép";
+        markPerm(c, (ev.via === "telegram" ? "đã trả lời qua Telegram: " : "đã trả lời ở tab khác: ") + what);
+        progress(ev.decision === "deny" ? "Đang suy nghĩ…" : "Đang chạy…");
+      }
+      break; }
+    case "ccd_note": addNote(ev.text, "note " + (ev.level === "err" ? "err" : "warn")); break;
+    case "ccd_inject": { // tin gửi thêm (từ tab này hoặc tab khác / khi phát lại lượt chạy)
+      if (document.querySelector(`.msg.user[data-inj="${CSS.escape(ev.id)}"]`)) break;
+      const mine = [...document.querySelectorAll(".msg.user[data-mine]")].find(d => d._text === ev.text || d.firstChild?.textContent === ev.text);
+      const d = mine || queuedBubble(ev.text); d.dataset.inj = ev.id; delete d.dataset.mine;
+      if (RUN.acked?.has(ev.id)){ d.dataset.ok = "1"; markQueued(d, "✓ claude đã nhận"); }
+      break; }
+    case "ccd_inject_ack": { (RUN.acked ||= new Set()).add(ev.id);
+      const d = document.querySelector(`.msg.user[data-inj="${CSS.escape(ev.id)}"]`);
+      if (d){ d.dataset.ok = "1"; markQueued(d, "✓ claude đã nhận"); } progress("Đang suy nghĩ…"); break; }
+    case "ccd_continue": RUN.next = ev.run_id; addNote(`🔁 Sắp hết hạn mức: đã chuyển sang tài khoản ${ev.account} và chạy tiếp phiên này.`, "note warn");
+      setTimeout(() => { loadAccount(); loadUsage(true); }, 500); break;
+    case "ccd_handoff": { const d = addNote(`📝 Bản bàn giao: ${ev.path} (bấm để xem)`, "note warn"); d.style.cursor = "pointer"; d.onclick = () => preview(ev.path); break; }
+    case "system":
+      if (ev.subtype === "status" && ev.status === "compacting") progress("🗜 Đang nén ngữ cảnh (phiên dài mất 1–2 phút)…");
+      if (ev.subtype === "compact_boundary" && !sub){ const m = ev.compact_metadata || {};
+        S.ctx = m.post_tokens || 0; renderCtx();
+        addNote(`🗜 Đã nén ngữ cảnh${m.pre_tokens ? `: ${fmtTok(m.pre_tokens)} → ${fmtTok(m.post_tokens || 0)} token` : ""}`); }
+      if (ev.subtype === "init" && !sub){ S.sessionId = ev.session_id; progress("Đang suy nghĩ… · " + (ev.model || ""));
+        if (ev.slash_commands) AC.cmds = null; } // danh sách lệnh mới nhất đã lưu ở server
+      break;
+    case "stream_event": onStream(ev.event || {}, sub); break;
+    case "assistant":
+      for (const b of ev.message?.content || []){
+        if (b.type === "text" && b.text.trim()){
+          if (sub) continue;
+          const live = RUN.liveText.find(d => d.classList.contains("live"));
+          live ? finalizeText(live, b.text) : addAssistant(b.text);
+        } else if (b.type === "tool_use"){
+          const sm = toolSummary(b.input);
+          let t = RUN.tools[b.id];
+          if (t){ t.querySelector(".sm").textContent = sm; t.title = sm; } else { t = toolLine(b.name, sm, sub); RUN.tools[b.id] = t; }
+          RUN.toolT[b.id] = Date.now(); progress((sub ? "Subagent → " : "") + actOf(b.name, sm));
+          const fp = b.input?.file_path || b.input?.notebook_path;
+          if (fp && ["Write","Edit","MultiEdit","NotebookEdit"].includes(b.name)) S.pending[b.id] = fp;
+        }
+      }
+      if (nearEnd()) scrollEnd(); break;
+    case "user":
+      for (const b of ev.message?.content || []){
+        if (b.type !== "tool_result") continue;
+        const t = RUN.tools[b.tool_use_id];
+        if (t){ t.classList.remove("run"); t.classList.add(b.is_error ? "fail" : "ok");
+          const ms = Date.now() - (RUN.toolT[b.tool_use_id] || Date.now()); if (ms > 1500) t.querySelector(".st").title = (ms/1000).toFixed(1) + "s"; }
+        const fp = S.pending[b.tool_use_id]; delete S.pending[b.tool_use_id];
+        if (!fp) refreshFilesSoon();
+        if (b.is_error && !sub){ const tx = Array.isArray(b.content) ? b.content.map(x=>x.text||"").join(" ") : String(b.content||""); addNote("⚠ " + tx.slice(0,400), "note warn"); }
+        else if (fp) touch(fp);
+      }
+      if (!sub) progress("Đang suy nghĩ…");
+      break;
+    case "result":
+      if (ev.session_id) S.sessionId = ev.session_id;
+      RUN.outTok += RUN.msgTok; RUN.msgTok = 0;
+      setTimeout(() => loadUsage(), 400); // server đã cập nhật hạn mức từ rate_limit_event của lượt này
+      setStatus(`${ev.is_error ? "Lỗi" : "Xong"} · ${((ev.duration_ms||0)/1000).toFixed(1)}s · ${ev.num_turns||0} lượt` +
+                (ev.usage?.output_tokens ? ` · ↓ ${fmtTok(ev.usage.output_tokens)} tokens` : "") + (ev.total_cost_usd ? ` · $${ev.total_cost_usd.toFixed(3)}` : ""));
+      if (ev.is_error && ev.result) addNote(ev.result, "note err");
+      if (ev.permission_denials?.length)
+        addNote("Bị chặn quyền: " + [...new Set(ev.permission_denials.map(p => p.tool_name))].join(", ") +
+                " → đổi chế độ quyền hoặc thêm allowed_tools trong config.json", "note warn");
+      break;
+    case "control_request":
+      if (ev.request?.subtype === "can_use_tool") permCard(ev.request_id, ev.request, !!ev.request?.agent_id);
+      break;
+    case "control_cancel_request": {
+      const c = document.querySelector(`.perm[data-req="${CSS.escape(ev.request_id || "")}"]`);
+      if (c && !c.classList.contains("done")) markPerm(c, "Claude đã huỷ câu hỏi này");
+      break; }
+    case "exit":
+      RUN.exited = true;
+      if (ev.code === 143 || ev.code === -15) addNote("Đã dừng.", "note warn");
+      else if (ev.code !== 0 && ev.code !== null && ev.stderr) addNote(ev.stderr, "note err");
+      break;
+  }
+}
+
+/* ---------------- viewer ---------------- */
+function touch(fp){
+  S.touched = [fp, ...S.touched.filter(x => x !== fp)];
+  if (S.vtab === "touched") renderList();
+  if (S.viewFile === fp) preview(fp);
+  else if (S.viewDir && fp.startsWith(S.viewDir)) openDir(S.viewDir);
+}
+async function openDir(p, quiet){
+  try{
+    const d = await getJ("/api/ls?path=" + encodeURIComponent(p));
+    const same = d.path === S.viewDir, top = $("#vList").scrollTop; // làm mới cùng thư mục: giữ vị trí cuộn
+    S.viewDir = d.path; S.parent = d.parent; S.entries = d.entries; $("#vPath").value = d.path; renderList();
+    if (same) $("#vList").scrollTop = top;
+  }catch(e){ if (!quiet) toast(e.message); }
+}
+/* file có thể bị xoá/đổi tên bằng Bash (rm, git checkout, mv…) chứ không chỉ Write/Edit: kiểm tra lại cả 2 tab */
+S.touchedMeta = {};
+async function refreshFiles(){
+  if (S.viewDir && S.vtab === "tree") openDir(S.viewDir, true);
+  if (!S.touched.length) return renderList();
+  try{
+    const st = await postJ("/api/stat", {paths: S.touched});
+    const before = S.touched.length;
+    S.touched = S.touched.filter(p => st[p]?.exists);
+    S.touched.forEach(p => S.touchedMeta[p] = st[p]);
+    if (S.vtab === "touched") renderList();
+    if (S.viewFile && st[S.viewFile] && !st[S.viewFile].exists) fileGone(S.viewFile);
+    return before - S.touched.length;
+  }catch{ /* server cũ chưa có /api/stat */ }
+}
+let refreshTimer;
+const refreshFilesSoon = () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(refreshFiles, 500); };
+addEventListener("focus", refreshFilesSoon);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshFilesSoon(); });
+setInterval(() => { if (!document.hidden) refreshFiles(); }, 30000);
+function fileGone(p){
+  if (S.viewFile !== p) return;
+  $("#vBody").innerHTML = `<div class="note warn" style="margin:12px">File không còn tồn tại (đã bị xoá hoặc đổi tên):\n${esc(p)}</div>`;
+  S.viewText = "";
+}
+const ICON = {md:"📝",markdown:"📝",html:"🌐",htm:"🌐",svg:"🎨",xlsx:"📊",xls:"📊",csv:"📊",pdf:"📕",png:"🖼",jpg:"🖼",jpeg:"🖼",json:"🧾",cs:"⚙️"};
+function renderList(){
+  const cur = p => p === S.viewFile ? "cur" : "";
+  if (S.vtab === "touched"){
+    $("#vList").innerHTML = S.touched.length ? S.touched.map(p => { const m = S.touchedMeta[p];
+        return `<div class="fi ${cur(p)}" data-f="${esc(p)}" title="${esc(p)}">${ICON[ext(p)]||"📄"} ${esc(basename(p))} <span class="muted">${m?.mtime ? relTime(m.mtime*1000) + " · " : ""}${esc(p.startsWith(S.cwd) ? p.slice(S.cwd.length+1) : p)}</span></div>`; }).join("")
+      : `<div class="muted pad">Claude chưa ghi/sửa file nào trong phiên này</div>`;
+    return;
+  }
+  const base = S.viewDir.replace(/\/$/, "");
+  $("#vList").innerHTML = S.entries.map(e => { const p = base + "/" + e.name;
+    return e.dir ? `<div class="fi" data-d="${esc(p)}">📁 ${esc(e.name)}</div>`
+                 : `<div class="fi ${cur(p)}" data-f="${esc(p)}">${ICON[ext(e.name)]||"📄"} ${esc(e.name)} <span class="muted">${relTime(e.mtime*1000)}</span></div>`; }).join("")
+    || `<div class="muted pad">Thư mục trống</div>`;
+}
+$("#vList").onclick = e => { const it = e.target.closest(".fi"); if (!it) return; it.dataset.d ? openDir(it.dataset.d) : preview(it.dataset.f); };
+$("#vUp").onclick = () => S.parent && openDir(S.parent);
+$("#vRefresh").onclick = async () => { openDir(S.viewDir || S.cwd); const gone = await refreshFiles(); if (S.viewFile) preview(S.viewFile);
+  if (gone) toast(`Đã bỏ ${gone} file không còn tồn tại khỏi danh sách`); };
+$("#vPath").onkeydown = e => { if (e.key === "Enter") openDir($("#vPath").value.trim()); };
+document.querySelector(".vtabs").onclick = e => { const b = e.target.closest("button[data-t]"); if (!b) return; S.vtab = b.dataset.t;
+  document.querySelectorAll(".vtabs button[data-t]").forEach(x => x.classList.toggle("on", x === b));
+  if (LY.nolist){ LY.nolist = false; applyLayout(); saveLayout(); } renderList(); refreshFiles(); };
+$("#btnView").onclick = () => localStorage.setItem("ccd-view", document.body.classList.toggle("noview") ? "0" : "1");
+{ const v = localStorage.getItem("ccd-view"); if (v === "0" || (v === null && innerWidth < 1100)) document.body.classList.add("noview"); }
+// ---- điện thoại: ☰ mở danh sách phiên, chọn phiên thì quay về chat
+const MOB = matchMedia("(max-width: 760px)");
+function applyMobile(){
+  const m = MOB.matches;
+  document.body.classList.toggle("mobile", m);
+  if (m){ document.body.classList.add("noview"); if (!S.sessionId) document.body.classList.add("mlist"); }
+  else document.body.classList.remove("mlist");
+}
+MOB.addEventListener?.("change", applyMobile);
+$("#btnShowSide").addEventListener("click", e => { if (MOB.matches){ e.stopImmediatePropagation(); document.body.classList.toggle("mlist"); } }, true);
+$("#sessions").addEventListener("click", e => { if (MOB.matches && e.target.closest(".sess, [data-id]") && !e.metaKey && !e.ctrlKey) setTimeout(() => document.body.classList.remove("mlist"), 50); });
+$("#btnNew").addEventListener("click", () => { if (MOB.matches) document.body.classList.remove("mlist"); });
+applyMobile();
+/* điện thoại: vuốt từ mép trái → danh sách phiên; vuốt trái trên danh sách → quay lại phiên; Enter = Gửi */
+(() => {
+  const hint = document.createElement("div"); hint.id = "swipeHint"; document.body.appendChild(hint);
+  let t0 = null;
+  document.addEventListener("touchstart", e => {
+    if (!MOB.matches || e.touches.length !== 1) return;
+    const x = e.touches[0].clientX, list = document.body.classList.contains("mlist");
+    t0 = (x < 32 && !list) || (list && S.sessionId) ? {x, y: e.touches[0].clientY, list} : null;
+    if (t0 && !list) hint.style.opacity = .6;
+  }, {passive: true});
+  document.addEventListener("touchend", e => {
+    hint.style.opacity = 0; if (!t0) return;
+    const p = e.changedTouches[0], dx = p.clientX - t0.x, dy = Math.abs(p.clientY - t0.y);
+    if (!t0.list && dx > 70 && dy < 60){ document.activeElement?.blur?.(); document.body.classList.add("mlist"); }
+    else if (t0.list && dx < -70 && dy < 60) document.body.classList.remove("mlist");
+    t0 = null;
+  }, {passive: true});
+  document.addEventListener("touchcancel", () => { hint.style.opacity = 0; t0 = null; }, {passive: true});
+  const ph = ta.getAttribute("placeholder");
+  const SHORT = {acceptEdits: "Sửa file", default: "Hỏi quyền", plan: "Plan", bypassPermissions: "Bỏ qua ⚠", "": "Model"};
+  const opts = [...document.querySelectorAll("#mode option, #model option")]; opts.forEach(o => o.dataset.full = o.textContent);
+  const setKb = () => { const m = MOB.matches;
+    if (m){ ta.setAttribute("enterkeyhint", "send"); ta.placeholder = "Nhắn cho Claude…"; ta.rows = 1; } else { ta.removeAttribute("enterkeyhint"); ta.placeholder = ph; ta.removeAttribute("rows"); }
+    opts.forEach(o => { o.textContent = m && o.value in SHORT ? SHORT[o.value] : o.dataset.full; });
+    autosize(); };
+  setKb(); MOB.addEventListener?.("change", setKb);
+  /* chạm vào tin trả lời → hiện nút Copy/Nghe (chỉ tin cuối luôn hiện) */
+  $("#msgs").addEventListener("click", e => {
+    if (!MOB.matches || e.target.closest("button, a, pre, code, input")) return;
+    const m = e.target.closest(".msg.asst"); if (!m) return;
+    document.querySelectorAll("#msgs .msg.showacts").forEach(x => x !== m && x.classList.remove("showacts"));
+    m.classList.toggle("showacts");
+  });
+  const markLast = () => { const all = $("#msgs").querySelectorAll(":scope > .msg.asst"); const l = all[all.length-1];
+    $("#msgs").querySelectorAll(".lastasst").forEach(x => x !== l && x.classList.remove("lastasst")); l?.classList.add("lastasst"); };
+  new MutationObserver(markLast).observe($("#msgs"), {childList: true}); markLast();
+  /* nút ↓ về cuối khi đã cuộn lên xa */
+  const tb = document.createElement("button"); tb.id = "toBottom"; tb.textContent = "↓"; tb.title = "Về cuối";
+  document.body.appendChild(tb);
+  const msgs = $("#msgs");
+  const place = () => { tb.style.bottom = (innerHeight - $("#composer").getBoundingClientRect().top + 10) + "px"; };
+  const upd = () => { const far = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight > 400; tb.classList.toggle("on", far); if (far) place(); };
+  msgs.addEventListener("scroll", upd, {passive: true});
+  tb.onclick = () => msgs.scrollTo({top: msgs.scrollHeight, behavior: "smooth"});
+  ta.addEventListener("keydown", e => {
+    if (!MOB.matches || e.key !== "Enter" || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault(); if (!ta.value.trim()) return;
+    send(); ta.blur();
+  });
+})();
+
+async function preview(p){
+  S.viewFile = p; S.srcMode = false; S.viewText = ""; renderList();
+  const x = ext(p), url = rawUrl(p), body = $("#vBody");
+  $("#vFileHead").innerHTML = `<b title="${esc(p)}">${esc(basename(p))}</b><span class="grow"></span>
+    <button data-v="src">Nguồn</button><button data-v="copy">Copy</button><button data-v="tts" title="Nghe">🔊</button><button data-v="video" title="Làm video">🎬</button><a href="${url}" download="${esc(basename(p))}"><button>Tải</button></a>`;
+  body.innerHTML = `<div class="muted pad">Đang tải…</div>`;
+  const text = async () => { const r = await fetch(url); if (r.status === 404) throw Object.assign(new Error("gone"), {gone: true}); return r.text(); };
+  try{
+    const st = await postJ("/api/stat", {paths: [p]}).catch(() => null); // ảnh/pdf/video không báo lỗi khi file mất
+    if (st && st[p] && !st[p].exists) throw Object.assign(new Error("gone"), {gone: true});
+    if (["md","markdown","mdx"].includes(x)){ S.viewText = await text(); body.innerHTML = `<div class="md doc">${md(S.viewText)}</div>`; await renderMermaid(body); }
+    else if (x === "mmd"){ S.viewText = await text(); body.innerHTML = `<div class="md doc">${md("```mermaid\n" + S.viewText + "\n```")}</div>`; await renderMermaid(body); }
+    else if (["html","htm"].includes(x)){ S.viewText = await text(); body.innerHTML = `<iframe sandbox="allow-scripts allow-popups" src="${url}"></iframe>`; }
+    else if (x === "svg"){ S.viewText = await text(); body.innerHTML = `<div class="center"><img class="fit" src="${url}"></div>`; }
+    else if (["xlsx","xls","xlsm","xlsb","ods","csv","tsv"].includes(x)) await showSheet(url);
+    else if (["png","jpg","jpeg","gif","webp","bmp","ico"].includes(x)) body.innerHTML = `<div class="center"><img class="fit" src="${url}"></div>`;
+    else if (x === "pdf") body.innerHTML = `<iframe src="${url}"></iframe>`;
+    else if (["mp4","webm","mov"].includes(x)) body.innerHTML = `<div class="center"><video controls style="max-width:100%" src="${url}"></video></div>`;
+    else if (["wav","mp3","m4a","ogg"].includes(x)) body.innerHTML = `<div class="pad"><audio controls src="${url}"></audio></div>`;
+    else { S.viewText = await text(); body.innerHTML = `<pre class="code">${esc(S.viewText.slice(0, 800000))}</pre>`; }
+  }catch(e){
+    if (e.gone){ fileGone(p); S.touched = S.touched.filter(x => x !== p); renderList(); refreshFilesSoon(); return; }
+    body.innerHTML = `<div class="note err">${esc(e.message)}</div>`;
+  }
+}
+async function showSheet(url){
+  const wb = XLSX.read(await (await fetch(url)).arrayBuffer(), {type:"array", codepage:65001});
+  S.viewText = wb.SheetNames.map(n => `# ${n}\n` + XLSX.utils.sheet_to_csv(wb.Sheets[n])).join("\n\n");
+  const body = $("#vBody");
+  body.innerHTML = `<div class="sheettabs">${wb.SheetNames.map((n,i) => `<button data-s="${i}">${esc(n)}</button>`).join("")}</div><div class="sheet"></div>`;
+  const show = i => { body.querySelector(".sheet").innerHTML = DOMPurify.sanitize(XLSX.utils.sheet_to_html(wb.Sheets[wb.SheetNames[i]]));
+    body.querySelectorAll(".sheettabs button").forEach((b,j) => b.classList.toggle("on", i === j)); };
+  body.querySelector(".sheettabs").onclick = e => { const b = e.target.closest("button"); if (b) show(+b.dataset.s); };
+  show(0);
+}
+function plainOfView(){
+  const x = ext(S.viewFile||"");
+  if (x === "mmd" && S.viewText) return "```mermaid\n" + S.viewText + "\n```";
+  if (["html","htm","svg"].includes(x)) return new DOMParser().parseFromString(S.viewText, "text/html").body.textContent.replace(/\s+\n/g,"\n").trim();
+  return S.viewText || $("#vBody").innerText;
+}
+$("#vFileHead").onclick = e => {
+  const b = e.target.closest("button[data-v]"); if (!b || !S.viewFile) return;
+  const v = b.dataset.v;
+  if (v === "src"){ if (S.srcMode) return preview(S.viewFile); if (!S.viewText) return toast("File này không có mã nguồn dạng text");
+    S.srcMode = true; $("#vBody").innerHTML = `<pre class="code">${esc(S.viewText)}</pre>`; }
+  if (v === "copy") navigator.clipboard.writeText(S.viewText || $("#vBody").innerText).then(() => toast("Đã copy"));
+  if (v === "tts") speak(selectionIn($("#vBody")) || plainOfView());
+  if (v === "video") makeVideo(selectionIn($("#vBody")) || plainOfView());
+};
+
+/* ---------------- AI settings: providers + tasks ---------------- */
+const TASK_LABEL = {text:"Viết kịch bản video", stt:"Nói → chữ 🎤", tts:"Đọc 🔊 / 🎬"};
+let AI = CFG.ai;
+function needAI(...tasks){
+  const miss = tasks.filter(t => !AI.ready[t]); if (!miss.length) return true;
+  toast("Chưa cấu hình: " + miss.map(t => TASK_LABEL[t]).join(", ")); openSettings(); return false;
+}
+function openSettings(){ renderSettings(); $("#settings").showModal(); }
+$("#btnSettings").onclick = openSettings;
+$("#setClose").onclick = $("#setCancel").onclick = () => $("#settings").close();
+
+function provRow(name, p){
+  return `<div class="prov" data-orig="${esc(name)}">
+    <input class="p-name" value="${esc(name)}" placeholder="tên, vd 9router">
+    <select class="p-type">${AI.types.map(t => `<option ${t === p.type ? "selected" : ""}>${t}</option>`).join("")}</select>
+    <input class="p-base" value="${esc(p.base_url || "")}" placeholder="${p.type === "gemini" ? "base_url (để trống = mặc định)" : "base_url, vd http://localhost:20128/v1"}">
+    <input class="p-key${!p.has_key && p.type !== "openai" && Object.values(AI.tasks).some(t => t.provider === name) ? " need" : ""}" type="password" autocomplete="off"
+      placeholder="${p.has_key ? "đã lưu, để trống nếu không đổi" : p.type === "gemini" ? "Dán API key Gemini (AIza… / AQ.…) vào đây" : p.type === "openai" ? "API key (tuỳ chọn)" : "Dán API key vào đây"}">
+    <button class="p-del" title="Xoá provider">×</button></div>`;
+}
+// giọng dựng sẵn của Gemini TTS (giọng nào cũng tự đọc tiếng Việt), hiện gợi ý trong ô voice
+const GEMINI_VOICES = [["Kore","Chắc, rõ ràng"],["Aoede","Nhẹ nhàng"],["Leda","Trẻ trung"],["Puck","Vui tươi"],["Charon","Truyền đạt, tin tức"],
+  ["Zephyr","Tươi sáng"],["Fenrir","Hào hứng"],["Orus","Chắc"],["Callirrhoe","Thoải mái"],["Despina","Mượt"],["Achernar","Mềm"],
+  ["Sulafat","Ấm"],["Gacrux","Trưởng thành"],["Schedar","Đều đều"],["Iapetus","Rõ"],["Algieba","Mượt"]];
+const looksLikeKey = v => /^(AIza|AQ\.|sk-)/.test(v);
+function taskRow(task, t){
+  return `<div class="task" data-task="${task}">
+    <span class="lbl">${TASK_LABEL[task]}</span>
+    <select class="t-prov"></select>
+    <input class="t-model" list="dl-${task}" value="${esc(t.model || "")}" placeholder="model"><datalist id="dl-${task}"></datalist>
+    <button class="t-load" title="Tải danh sách model từ provider">↻</button>
+    ${task === "tts" ? `<input class="t-voice" list="dl-voice" value="${esc(t.voice || "")}" placeholder="voice, vd Kore"><datalist id="dl-voice">${GEMINI_VOICES.map(([v, d]) => `<option value="${v}">${d}</option>`).join("")}</datalist>` : "<span></span>"}
+    <span class="${AI.ready[task] ? "ok" : "bad"}" title="${AI.ready[task] ? "Sẵn sàng" : "Chưa sẵn sàng"}">${AI.ready[task] ? "✓" : "✗"}</span></div>`;
+}
+const KEY_HELP = {
+  gemini: `Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → <b>Create API key</b> → copy key (bắt đầu bằng <code>AIza</code> hoặc <code>AQ.</code>). Miễn phí, dùng được cho cả đọc, nói và viết kịch bản.`,
+  elevenlabs: `Mở <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener">elevenlabs.io → API keys</a> → tạo key. Ô voice của dòng "Đọc" phải là <b>voice_id</b>.`,
+  openai: `Lấy key ở trang của router/nhà cung cấp (9router: Dashboard → Keys). Router phải đang chạy ở base_url.`,
+};
+function setupGuide(){
+  const miss = Object.keys(TASK_LABEL).filter(t => !AI.ready[t]);
+  if (!miss.length) return `<div class="guide">✓ Tất cả tác vụ đã sẵn sàng. Bấm <b>Lưu &amp; thử giọng</b> để nghe thử.</div>`;
+  const byProv = {};
+  miss.forEach(t => { const pn = (AI.tasks[t] || {}).provider; (byProv[pn] ||= []).push(TASK_LABEL[t]); });
+  return Object.entries(byProv).map(([pn, tasks]) => {
+    const p = AI.providers[pn];
+    const why = !pn ? "chưa chọn provider" : !p ? `provider <b>${esc(pn)}</b> không còn` : !p.has_key && p.type !== "openai" ? `provider <b>${esc(pn)}</b> chưa có API key` : "chưa đủ cấu hình";
+    return `<div class="guide">⚠ <b>${tasks.map(esc).join(", ")}</b>: ${why}.
+      <ol><li>${KEY_HELP[p?.type] || "Chọn provider + model cho tác vụ ở mục Tác vụ."}</li>
+      ${p ? `<li>Dán key vào ô <b>API key</b> (viền đỏ) ở dòng <b>${esc(pn)}</b> bên dưới.</li>` : ""}
+      <li>Bấm <b>Lưu &amp; thử giọng 🔊</b> ở góc dưới: nghe được câu chào là xong.</li></ol></div>`;
+  }).join("");
+}
+function renderSettings(){
+  $("#setBody").innerHTML = setupGuide() + `<h4>Claude Code</h4>
+    <label class="hint" style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text)"><input type="checkbox" id="optChrome" style="width:auto" ${AI.chrome !== false ? "checked" : ""}>
+      Cho Claude điều khiển Chrome (Claude in Chrome · <code>--chrome</code>) — cần extension Claude in Chrome đang kết nối</label>
+    <h4>Providers</h4><div id="provList">${Object.entries(AI.providers).map(([n, p]) => provRow(n, p)).join("")}</div>
+    <button id="provAdd">+ Thêm provider</button>
+    <p class="hint"><b>gemini</b>: Google Gemini API. <b>openai</b>: mọi endpoint kiểu OpenAI (9router, OpenRouter, LM Studio, Ollama…), base_url có /v1.</p>
+    <h4>Tác vụ</h4><div id="taskList">${Object.keys(TASK_LABEL).map(t => taskRow(t, AI.tasks[t] || {})).join("")}</div>
+    <p class="hint">Mỗi tác vụ chọn provider + model riêng. Bấm ↻ để lấy danh sách model, hoặc gõ tay.</p>`;
+  syncProvSelects();
+}
+function provNames(){ return [...document.querySelectorAll("#provList .p-name")].map(i => i.value.trim()).filter(Boolean); }
+function syncProvSelects(){
+  const names = provNames();
+  document.querySelectorAll("#taskList .task").forEach(r => {
+    const sel = r.querySelector(".t-prov"), cur = sel.value || (AI.tasks[r.dataset.task] || {}).provider;
+    sel.innerHTML = names.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("");
+  });
+}
+function provConf(row){
+  const name = row.querySelector(".p-name").value.trim(), key = row.querySelector(".p-key").value.trim();
+  return [name, {type: row.querySelector(".p-type").value, base_url: row.querySelector(".p-base").value.trim(),
+                 api_key: key || "__KEEP__", _from: row.dataset.orig || name}];
+}
+$("#setBody").addEventListener("input", e => { if (e.target.classList.contains("p-name")) syncProvSelects(); });
+$("#setBody").addEventListener("click", async e => {
+  if (e.target.id === "provAdd"){
+    $("#provList").insertAdjacentHTML("beforeend", provRow("", {type:"openai"}));
+    $("#provList .prov:last-child").dataset.orig = ""; $("#provList .prov:last-child .p-name").focus();
+  }
+  if (e.target.classList.contains("p-del")){ e.target.closest(".prov").remove(); syncProvSelects(); }
+  if (e.target.classList.contains("t-load")){
+    const r = e.target.closest(".task"), name = r.querySelector(".t-prov").value;
+    const row = [...document.querySelectorAll("#provList .prov")].find(x => x.querySelector(".p-name").value.trim() === name);
+    if (!row) return toast("Chọn provider trước");
+    e.target.textContent = "…";
+    try{ const [, conf] = provConf(row); const j = await postJ("/api/models", {name: conf._from || name, conf});
+      r.querySelector("datalist").innerHTML = j.models.map(m => `<option value="${esc(m)}">`).join("");
+      toast(`${j.models.length} model từ ${name}`); r.querySelector(".t-model").focus(); }
+    catch(err){ toast(err.message.slice(0, 160)); }
+    e.target.textContent = "↻";
+  }
+});
+async function saveSettings(){
+  const misplaced = [...document.querySelectorAll("#taskList .t-model, #taskList .t-voice")].find(i => looksLikeKey(i.value.trim()));
+  if (misplaced){ misplaced.classList.add("need"); misplaced.focus();
+    toast("Ô này là tên model/giọng, không phải API key. Dán key vào ô API key ở mục Providers phía trên."); return false; }
+  const provs = {};
+  document.querySelectorAll("#provList .prov").forEach(r => { const [n, c] = provConf(r); if (n) provs[n] = c; });
+  const tasks = {};
+  document.querySelectorAll("#taskList .task").forEach(r => {
+    tasks[r.dataset.task] = {provider: r.querySelector(".t-prov").value, model: r.querySelector(".t-model").value.trim(),
+                             ...(r.querySelector(".t-voice") ? {voice: r.querySelector(".t-voice").value.trim()} : {})}; });
+  const bad = [...document.querySelectorAll("#provList .prov")].find(r => r.querySelector(".p-type").value === "gemini" &&
+    r.querySelector(".p-key").value.trim() && !/^(AIza|AQ\.)/.test(r.querySelector(".p-key").value.trim()));
+  if (bad && !confirmKey(bad)) return false;
+  try{ AI = await postJ("/api/config", {providers: provs, tasks, chrome: $("#optChrome")?.checked ?? true}); toast("Đã lưu cài đặt"); return true; }
+  catch(err){ toast(err.message); return false; }
+}
+// key Gemini luôn bắt đầu bằng AIza: nhắc một lần (vd lỡ dán key sk-… của 9router), bấm Lưu lần nữa thì vẫn lưu
+function confirmKey(row){
+  if (row.dataset.warned) return true;
+  row.dataset.warned = "1"; row.querySelector(".p-key").classList.add("need");
+  toast("Key Gemini thường bắt đầu bằng AIza… hoặc AQ. — kiểm tra lại, bấm Lưu lần nữa nếu chắc chắn"); return false;
+}
+$("#setSave").onclick = async () => { if (await saveSettings()) $("#settings").close(); };
+$("#setTry").onclick = async () => {
+  if (!await saveSettings()) return;
+  if (!AI.ready.tts){ renderSettings(); return toast("Đã lưu nhưng tác vụ Đọc vẫn chưa sẵn sàng, xem hướng dẫn ở trên"); }
+  $("#settings").close(); speak("Xin chào anh, giọng đọc của CC Desk đã hoạt động.");
+};
+
+/* ---------------- media dock ---------------- */
+$("#dockClose").onclick = () => $("#dock").hidden = true;
+function dockItem(html){ $("#dock").hidden = false; const d = el("div","ditem"); d.innerHTML = html; $("#dockBody").prepend(d); return d; }
+
+async function speak(text){
+  if (!text?.trim()) return;
+  if (!needAI("tts")) return;
+  const d = dockItem(`<div class="muted">🔊 Đang tạo giọng đọc… (${text.length} ký tự)</div>`);
+  try{
+    const url = URL.createObjectURL(new Blob([await postBin("/api/tts", {text})], {type:"audio/wav"}));
+    d.innerHTML = `<div class="muted">🔊 ${esc(text.slice(0,70))}…</div><audio controls autoplay src="${url}"></audio><a download="claude-audio.wav" href="${url}">Tải .wav</a>`;
+  }catch(e){ d.innerHTML = `<div class="note err">${esc(e.message)}</div>`; }
+}
+
+/* ---------------- podcast: đọc nối tiếp các câu trả lời, tạo trước câu kế tiếp trong lúc đang nghe ---------------- */
+let POD = null;
+function podcast(fromMsg){
+  if (!needAI("tts")) return;
+  const all = [...document.querySelectorAll("#msgs .msg.asst")].filter(m => m._text?.trim());
+  const start = fromMsg ? Math.max(0, all.indexOf(fromMsg)) : 0, items = all.slice(start);
+  if (!items.length) return toast("Phiên này chưa có câu trả lời nào");
+  podStop();
+  const d = dockItem(`<div class="muted">🎧 Podcast · ${items.length} câu trả lời</div>
+    <div class="pnow muted"></div><audio controls></audio>
+    <div class="pctl"><button data-p="prev">⏮</button><button data-p="next">⏭</button><button data-p="stop">■ Dừng</button></div>`);
+  const audio = d.querySelector("audio");
+  POD = {items, i: 0, d, audio, urls: new Map(), jobs: new Map(), alive: true};
+  const P = POD;
+  const fetchUrl = i => {
+    if (!P.jobs.has(i)) P.jobs.set(i, postBin("/api/tts", {text: items[i]._text})
+      .then(buf => { const u = URL.createObjectURL(new Blob([buf], {type:"audio/wav"})); P.urls.set(i, u); return u; }));
+    return P.jobs.get(i);
+  };
+  const play = async i => {
+    if (!P.alive) return;
+    if (i < 0 || i >= items.length){ if (i >= items.length) d.querySelector(".pnow").textContent = "✓ Đã đọc hết"; items.forEach(m => m.classList.remove("playing")); return; }
+    P.i = i; items.forEach((m, j) => m.classList.toggle("playing", j === i)); items[i].scrollIntoView({block:"nearest", behavior:"smooth"});
+    const now = d.querySelector(".pnow"); now.textContent = `${i+1}/${items.length} · đang tạo giọng đọc…`;
+    try{
+      const u = await fetchUrl(i); if (!P.alive || P.i !== i) return;
+      now.textContent = `${i+1}/${items.length} · ${items[i]._text.replace(/\s+/g," ").slice(0,80)}…`;
+      audio.src = u; await audio.play().catch(() => {});
+      if (i + 1 < items.length) fetchUrl(i + 1).catch(() => {}); // tạo trước câu kế tiếp
+    }catch(e){ now.innerHTML = `<span class="note err">${esc(e.message)}</span>`; }
+  };
+  audio.onended = () => play(P.i + 1);
+  d.querySelector(".pctl").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.p === "prev") play(Math.max(0, P.i - 1));
+    if (b.dataset.p === "next") play(P.i + 1);
+    if (b.dataset.p === "stop"){ podStop(); d.querySelector(".pnow").textContent = "Đã dừng"; } };
+  play(0);
+}
+function podStop(){
+  if (!POD) return;
+  POD.alive = false; POD.audio.pause(); POD.urls.forEach(u => URL.revokeObjectURL(u));
+  POD.items.forEach(m => m.classList.remove("playing")); POD = null;
+}
+$("#btnPodcast").onclick = () => podcast(null);
+
+/* ---------------- video: AI viết kịch bản + đọc, trình duyệt ghi slide thành video ---------------- */
+function wrap(g, text, maxW){
+  const words = String(text||"").split(/\s+/), lines = []; let cur = "";
+  for (const w of words){ const t = cur ? cur + " " + w : w; if (g.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t; }
+  if (cur) lines.push(cur); return lines;
+}
+const FONT = `-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif`;
+const LAYOUT = {
+  "16:9": {W:1280, H:720,  M:80, top:120, cover:64, title:50, titleLines:2, bullet:34, bullets:5, sub:24, subLines:3},
+  "9:16": {W:720,  H:1280, M:56, top:150, cover:60, title:46, titleLines:3, bullet:32, bullets:6, sub:26, subLines:5},
+};
+const THEME = {
+  dark:  {bg:["#1f1d2b","#3a2a24"], fg:"#fff", fg2:"rgba(255,255,255,.92)", muted:"rgba(255,255,255,.55)", accent:"#d97757",
+          subBg:"rgba(0,0,0,.45)", subFg:"#f5f2ea", track:"rgba(255,255,255,.15)", card:"#fff"},
+  light: {bg:["#faf8f3","#efe6da"], fg:"#1f1e1b", fg2:"#2d2b27", muted:"rgba(0,0,0,.5)", accent:"#c4613f",
+          subBg:"rgba(255,255,255,.85)", subFg:"#1f1e1b", track:"rgba(0,0,0,.1)", card:"#fff"},
+};
+function drawSlide(g, L, T, deck, s, i, n, prog, img){
+  const {W, H, M} = L, cw = W - 2*M;
+  const grd = g.createLinearGradient(0,0,W,H); grd.addColorStop(0,T.bg[0]); grd.addColorStop(1,T.bg[1]); g.fillStyle = grd; g.fillRect(0,0,W,H);
+  g.fillStyle = T.accent; g.fillRect(M, L.top - 28, 64, 6);
+  g.fillStyle = T.muted; g.font = `500 22px ${FONT}`; g.textBaseline = "top";
+  const page = i > 0 ? `${i}/${n-1}` : "", pw = g.measureText(page).width;
+  g.fillText(wrap(g, deck || "", cw - pw - 24)[0] || "", M, 40); if (page) g.fillText(page, W - M - pw, 40);
+  // phụ đề trước để biết chỗ còn lại cho nội dung
+  let subTop = H - 30;
+  if (i > 0){
+    g.font = `400 ${L.sub}px ${FONT}`; const lh = L.sub * 1.35, sub = wrap(g, s.narration, cw - 40).slice(0, L.subLines);
+    if (sub.length){ subTop = H - 40 - sub.length*lh; g.fillStyle = T.subBg; g.fillRect(M - 10, subTop - 12, cw + 20, sub.length*lh + 20);
+      g.fillStyle = T.subFg; let sy = subTop; for (const l of sub){ g.fillText(l, M + 10, sy); sy += lh; } }
+  }
+  if (i === 0){
+    g.fillStyle = T.fg; g.font = `700 ${L.cover}px ${FONT}`; const ls = wrap(g, s.title, cw).slice(0,5);
+    let y = (H - ls.length * L.cover * 1.25) / 2; for (const l of ls){ g.fillText(l, M, y); y += L.cover * 1.25; }
+  } else {
+    let y = L.top; g.fillStyle = T.fg; g.font = `700 ${L.title}px ${FONT}`;
+    for (const l of wrap(g, s.title, cw).slice(0, L.titleLines)){ g.fillText(l, M, y); y += L.title * 1.24; }
+    y += 24;
+    if (img){ // slide sơ đồ: vừa khít vùng giữa tiêu đề và phụ đề, trên nền trắng để mermaid luôn dễ đọc
+      const pad = 18, bw = cw, bh = Math.max(80, subTop - 28 - y), k = Math.min((bw - 2*pad) / img.width, (bh - 2*pad) / img.height);
+      const iw = img.width * k, ih = img.height * k, bx = M + (bw - iw) / 2 - pad;
+      y += Math.max(0, (bh - ih - 2*pad) / 2); // sơ đồ ngang trên khung dọc: đặt giữa vùng trống
+      g.fillStyle = T.card; g.beginPath(); g.roundRect ? g.roundRect(bx, y, iw + 2*pad, ih + 2*pad, 14) : g.rect(bx, y, iw + 2*pad, ih + 2*pad); g.fill();
+      g.drawImage(img, bx + pad, y + pad, iw, ih);
+    } else {
+      g.font = `400 ${L.bullet}px ${FONT}`; const lh = L.bullet * 1.35;
+      for (const b of (s.bullets||[]).slice(0, L.bullets)){ g.fillStyle = T.accent; g.fillText("•", M + 4, y);
+        g.fillStyle = T.fg2; for (const l of wrap(g, b, cw - 60).slice(0,3)){ if (y + lh > subTop - 16) break; g.fillText(l, M + 40, y); y += lh; } y += 12; }
+    }
+  }
+  g.fillStyle = T.track; g.fillRect(0, H-6, W, 6); g.fillStyle = T.accent; g.fillRect(0, H-6, W*Math.min(1,prog), 6);
+}
+
+const MERMAID_RE = /```mermaid[^\n]*\n([\s\S]*?)```/g;
+function extractDiagrams(text){
+  const codes = []; const t = text.replace(MERMAID_RE, (_, c) => { codes.push(c.trim()); return `[SƠ ĐỒ ${codes.length}]`; });
+  return {text: t, codes};
+}
+// render sơ đồ thành ảnh cho canvas. Tắt htmlLabels để SVG không có <foreignObject>, nếu không canvas bị "taint" và không ghi được
+async function diagramImages(codes){
+  const out = [];
+  mermaid.initialize({startOnLoad:false, theme:"default", securityLevel:"strict", htmlLabels:false, flowchart:{htmlLabels:false}});
+  try{
+    for (const [k, code] of codes.entries()){
+      try{
+        const {svg} = await mermaid.render("vid-mmd-" + Date.now() + "-" + k, code);
+        const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); await img.decode();
+        // svg của mermaid hay chỉ có viewBox: vẽ lên canvas phụ lớn hơn để sơ đồ không bị mờ khi phóng
+        const scale = Math.max(1, 1600 / Math.max(img.width || 1, img.height || 1));
+        const c = el("canvas"); c.width = Math.ceil((img.width || 800) * scale); c.height = Math.ceil((img.height || 600) * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); c.getContext("2d").getImageData(0, 0, 1, 1); // ném lỗi nếu bị taint
+        out.push(c);
+      }catch(e){ console.warn("Sơ đồ lỗi", k + 1, e); out.push(null); }
+    }
+  } finally {
+    mermaid.initialize({startOnLoad:false, theme:"default", securityLevel:"strict"});
+  }
+  return out;
+}
+
+function makeVideo(text){
+  if (!text?.trim()) return;
+  if (!needAI("text", "tts")) return;
+  const o = store.get("video", {aspect:"16:9", theme:"dark"});
+  const d = dockItem(`<div class="muted">🎬 Làm video từ ${text.length} ký tự</div>
+    <div class="vopts"><select class="v-aspect"><option value="16:9">16:9 ngang</option><option value="9:16">9:16 dọc</option></select>
+    <select class="v-theme"><option value="dark">Tối</option><option value="light">Sáng</option></select>
+    <button class="primary v-go">Tạo video</button><button class="v-cancel">Huỷ</button></div>`);
+  d.querySelector(".v-aspect").value = o.aspect; d.querySelector(".v-theme").value = o.theme;
+  d.querySelector(".v-cancel").onclick = () => d.remove();
+  d.querySelector(".v-go").onclick = () => {
+    const opts = {aspect: d.querySelector(".v-aspect").value, theme: d.querySelector(".v-theme").value};
+    store.set("video", opts); d.innerHTML = `<div class="muted">🎬 AI đang viết kịch bản…</div>`; recordVideo(text, opts, d);
+  };
+}
+
+async function recordVideo(text, opts, d){
+  const st = t => d.querySelector(".muted").textContent = "🎬 " + t;
+  const L = LAYOUT[opts.aspect] || LAYOUT["16:9"], T = THEME[opts.theme] || THEME.dark;
+  let ac;
+  try{
+    const dg = extractDiagrams(text);
+    const [sc, imgs] = await Promise.all([postJ("/api/script", {text: dg.text, diagrams: dg.codes.length}), diagramImages(dg.codes)]);
+    const body = (sc.slides || []).filter(s => !s.diagram || imgs[s.diagram - 1]);
+    const used = new Set(body.map(s => s.diagram).filter(Boolean));
+    imgs.forEach((im, k) => { if (im && !used.has(k + 1)) body.push({title: `Sơ đồ ${k + 1}`, bullets: [], narration: "", diagram: k + 1}); });
+    const slides = [{title: sc.title || "Tóm tắt", bullets: [], narration: ""}, ...body];
+    if (slides.length < 2) throw new Error("Kịch bản rỗng");
+    if (dg.codes.length) st(`Kịch bản ${body.length} slide, ${used.size}/${dg.codes.length} sơ đồ được AI dùng…`);
+    ac = new AudioContext();
+    const audios = new Array(slides.length); let doneN = 0;
+    audios[0] = ac.createBuffer(1, ac.sampleRate * 2.5, ac.sampleRate); // slide tiêu đề, im lặng 2.5s
+    const jobs = slides.map((s, i) => async () => { if (i === 0) return;
+      const buf = await postBin("/api/tts", {text: s.narration || s.title, raw: true});
+      audios[i] = await ac.decodeAudioData(buf); st(`Tạo giọng đọc ${++doneN}/${slides.length-1}…`); });
+    for (let k = 0; k < jobs.length; k += 3) await Promise.all(jobs.slice(k, k+3).map(f => f()));
+
+    st("Đang ghi video theo thời gian thực — giữ tab này đang mở…");
+    const GAP = 0.5, total = audios.reduce((a, b) => a + b.duration + GAP, 0);
+    const cv = el("canvas"); cv.width = L.W; cv.height = L.H; if (opts.aspect === "9:16") cv.style.cssText = "width:50%;align-self:center";
+    d.append(cv); const g = cv.getContext("2d");
+    const dest = ac.createMediaStreamDestination();
+    const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const mime = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(m => MediaRecorder.isTypeSupported(m));
+    const rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 4e6}); const chunks = [];
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    const stopped = new Promise(r => rec.onstop = r);
+    let idx = 0, raf; const t0 = ac.currentTime;
+    const loop = () => { const s = slides[idx]; drawSlide(g, L, T, sc.title, s, idx, slides.length, (ac.currentTime - t0) / total, s.diagram ? imgs[s.diagram - 1] : null);
+      raf = requestAnimationFrame(loop); };
+    loop(); rec.start(500);
+    for (idx = 0; idx < slides.length; idx++){
+      const src = ac.createBufferSource(); src.buffer = audios[idx]; src.connect(dest); src.start();
+      await new Promise(r => src.onended = r); await sleep(GAP * 1000);
+    }
+    idx = slides.length - 1; cancelAnimationFrame(raf); rec.stop(); await stopped;
+    const ex = mime.startsWith("video/mp4") ? "mp4" : "webm";
+    const url = URL.createObjectURL(new Blob(chunks, {type: mime}));
+    d.innerHTML = `<div class="muted">🎬 ${esc(sc.title || "Video")} · ${opts.aspect} · ${Math.round(total)}s</div><video controls src="${url}"></video><a download="claude-video.${ex}" href="${url}">Tải .${ex}</a>`;
+  }catch(e){ d.innerHTML = `<div class="note err">${esc(e.message)}</div>`; }
+  finally{ ac && ac.close(); }
+}
+
+/* ---------------- mic → STT ---------------- */
+let micRec = null;
+$("#btnMic").onclick = async () => {
+  if (micRec) return micRec.stop();
+  if (!needAI("stt")) return;
+  let stream; try{ stream = await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ return toast("Không mở được micro: " + e.message); }
+  const chunks = []; micRec = new MediaRecorder(stream); micRec.ondataavailable = e => chunks.push(e.data);
+  micRec.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop()); micRec = null; $("#btnMic").classList.remove("rec"); setStatus("Đang chép lời…");
+    try{ const wav = await toWav16k(new Blob(chunks)); const r = await postJ("/api/stt", {audio: await blobToB64(wav)});
+      ta.setRangeText(r.text, ta.selectionStart, ta.selectionEnd, "end"); ta.focus(); autosize(); setStatus(""); }
+    catch(e){ setStatus("STT lỗi: " + e.message); }
+  };
+  micRec.start(); $("#btnMic").classList.add("rec"); setStatus("Đang ghi âm… bấm 🎤 lần nữa để dừng");
+};
+async function toWav16k(blob){
+  const ac = new AudioContext(); const ab = await ac.decodeAudioData(await blob.arrayBuffer()); ac.close();
+  const off = new OfflineAudioContext(1, Math.ceil(ab.duration * 16000), 16000);
+  const s = off.createBufferSource(); s.buffer = ab; s.connect(off.destination); s.start();
+  const pcm = (await off.startRendering()).getChannelData(0);
+  const buf = new ArrayBuffer(44 + pcm.length*2), v = new DataView(buf);
+  const w = (o, str) => [...str].forEach((c, i) => v.setUint8(o+i, c.charCodeAt(0)));
+  w(0,"RIFF"); v.setUint32(4, 36 + pcm.length*2, true); w(8,"WAVE"); w(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true);
+  v.setUint16(22,1,true); v.setUint32(24,16000,true); v.setUint32(28,32000,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  w(36,"data"); v.setUint32(40, pcm.length*2, true);
+  for (let i = 0; i < pcm.length; i++){ const x = Math.max(-1, Math.min(1, pcm[i])); v.setInt16(44 + i*2, x < 0 ? x*0x8000 : x*0x7fff, true); }
+  return new Blob([buf], {type:"audio/wav"});
+}
+const blobToB64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(",")[1]); f.readAsDataURL(b); });
+
+/* ---------------- Telegram qua Hermes: công tắc + báo có mặt ---------------- */
+// off: không gửi · auto: chỉ gửi khi anh vắng mặt (gập máy / khoá màn hình / lâu không đụng / không tab nào đang hiển thị) · on: luôn gửi
+const TG = {data: null, tab: Math.random().toString(36).slice(2, 10)};
+const TG_NAME = {off: "Tắt", auto: "Khi vắng", on: "Luôn gửi"};
+function renderTg(){
+  const d = TG.data, b = $("#btnTg"); if (!d) return;
+  const p = d.presence || {}, last = (d.notify || []).slice(-1)[0];
+  b.hidden = false; b.dataset.m = d.mode; b.classList.toggle("away", !!p.away);
+  b.textContent = "🔔 " + TG_NAME[d.mode];
+  b.title = `Thông báo đẩy về điện thoại (xong việc / cần duyệt): ${TG_NAME[d.mode]} · bấm để đổi (Tắt → Khi vắng → Luôn gửi)\n` +
+    (p.away ? `Hiện: vắng mặt (${(p.reasons || []).join(", ")})` : "Hiện: anh đang ở máy") +
+    (last ? `\nTin gần nhất ${relTime(last.at * 1000)}: ${last.ok === false ? "lỗi " + (last.error || "") : last.ok ? "đã gửi" : "đang gửi"}` : "");
+}
+async function heartbeat(){
+  try{ TG.data = await postJ("/api/heartbeat", {tab: TG.tab, visible: document.visibilityState === "visible"}); renderTg(); }catch{ /* server cũ */ }
+  if (!document.hidden) attachActive(true); // Hermes vừa giao / reply vào phiên đang mở
+}
+$("#btnTg").onclick = async () => {
+  const nx = {off: "auto", auto: "on", on: "off"}[TG.data?.mode || "off"];
+  try{ TG.data = await postJ("/api/telegram", {mode: nx}); renderTg(); toast("Telegram: " + TG_NAME[nx]); }catch(e){ toast(e.message); }
+};
+document.addEventListener("visibilitychange", heartbeat);
+
+/* ---------------- init ---------------- */
+const API_VERSION = 12;
+if (CFG.api !== API_VERSION) addNote("⚠ app.py đang chạy là bản cũ hơn giao diện, một số tính năng (đính kèm ảnh, gợi ý / @, tiến trình…) sẽ lỗi. Tắt server (Ctrl+C) rồi chạy lại: python3 app.py", "note warn");
+if (!CFG.claude) addNote("Không tìm thấy lệnh `claude`. Hãy chạy app.py từ terminal mà anh vẫn gõ claude được.", "note err");
+loadSessions(); openDir(CFG.home); applyPrefs(S.cwd); autosize(); loadUsage(); loadAccount(); setInterval(loadUsage, 60000); setInterval(renderUsage, 30000);
+heartbeat(); setInterval(heartbeat, 20000); showActiveRuns();
+</script>
+<script>
+/* Thông báo đẩy (Web Push) thay Telegram + mở đúng phiên khi bấm thông báo */
+(() => {
+  const ok = "serviceWorker" in navigator && "PushManager" in window && window.isSecureContext;
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const ios = /iPhone|iPad/.test(navigator.userAgent);
+  const b64 = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); const r = atob(s + "=".repeat((4 - s.length % 4) % 4)); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+  const P = {reg: null, sub: null, info: null};
+  const openFromUrl = u => { try{ const sid = new URL(u, location.href).searchParams.get("s"); if (sid){ openSession(sid); if (MOB.matches) document.body.classList.remove("mlist"); } }catch{} };
+  function render(){
+    const btn = $("#btnPush"), bar = $("#pushBar");
+    btn.hidden = !ok && !ios; btn.classList.toggle("on", !!P.sub);
+    btn.title = P.sub ? "Thông báo đẩy: ĐANG BẬT · bấm để gửi thử / tắt" : "Bật thông báo đẩy (xong việc, cần duyệt quyền)";
+    const later = localStorage.getItem("ccd-push-later") === "1";
+    let msg = "";
+    if (!P.sub && MOB.matches && !later){
+      if (ok && Notification.permission !== "denied") msg = "🔔 Bật thông báo: báo khi Claude xong việc / cần duyệt quyền";
+      else if (ios && !standalone) msg = "🔔 Muốn nhận thông báo: Chia sẻ → Thêm vào MH chính, rồi mở từ biểu tượng";
+      else if (ok) msg = "🔕 Thông báo đang bị chặn: Cài đặt → CC Desk → Thông báo";
+    }
+    bar.hidden = !msg; bar.querySelector(".t").textContent = msg;
+    $("#pushOn").hidden = !(ok && Notification.permission !== "denied");
+  }
+  async function enable(){
+    if (!ok){ toast(ios && !standalone ? "Mở CC Desk từ biểu tượng trên màn hình chính rồi bật" : "Trình duyệt không hỗ trợ thông báo đẩy"); return; }
+    try{
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted"){ toast("Chưa cho phép thông báo"); render(); return; }
+      const {key} = await postJ("/api/push/key", {});
+      P.sub = await P.reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64(key)});
+      await postJ("/api/push/subscribe", {sub: P.sub.toJSON()});
+      const t = await postJ("/api/push/test", {});
+      toast(t.ok ? "Đã bật thông báo ✓ (vừa gửi thử)" : "Đã đăng ký, nhưng gửi thử lỗi");
+    }catch(e){ toast("Lỗi bật thông báo: " + e.message); }
+    render();
+  }
+  async function menu(){
+    if (!P.sub) return enable();
+    const t = await postJ("/api/push/test", {}).catch(e => ({error: e.message}));
+    const tg = (await postJ("/api/push/key", {}).catch(() => ({}))).telegram;
+    toast(t.ok ? `Đã gửi thử tới ${t.subs} máy` : "Gửi thử lỗi: " + (t.error || JSON.stringify(t.log || [])));
+    setTimeout(async () => {
+      if (tg && confirm("Thông báo đẩy đang chạy. Tắt báo qua Telegram luôn không?")){ await postJ("/api/push/telegram", {on: false}); toast("Đã tắt Telegram, chỉ còn thông báo đẩy"); }
+      else if (!tg && confirm("Đang chỉ dùng thông báo đẩy. Tắt thông báo trên máy này?")){
+        await postJ("/api/push/unsubscribe", {endpoint: P.sub.endpoint}); await P.sub.unsubscribe().catch(() => {}); P.sub = null; render(); toast("Đã tắt thông báo trên máy này");
+      }
+    }, 900);
+  }
+  $("#btnPush").onclick = menu; $("#pushOn").onclick = enable;
+  $("#pushLater").onclick = () => { localStorage.setItem("ccd-push-later", "1"); render(); };
+  const clearBadge = () => { if (!document.hidden && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); };
+  document.addEventListener("visibilitychange", () => { clearBadge(); if (!document.hidden){ loadSessions(); } });
+  clearBadge();
+  if (ok){
+    navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.open) openFromUrl(e.data.open); });
+    navigator.serviceWorker.register("/sw.js", {scope: "/"}).then(async reg => {
+      P.reg = reg; await navigator.serviceWorker.ready;
+      P.sub = await reg.pushManager.getSubscription();
+      if (P.sub) postJ("/api/push/subscribe", {sub: P.sub.toJSON()}).catch(() => {}); // làm mới (đổi origin / server mất file)
+      render();
+    }).catch(() => render());
+  } else render();
+  MOB.addEventListener?.("change", render);
+  if (new URLSearchParams(location.search).get("s")){ openFromUrl(location.href); history.replaceState(null, "", "/"); }
+})();
+</script>
+<script>
+/* Hôm nay — extras.py: chờ anh duyệt, giao việc nhanh, theo dõi nền, hẹn giờ, báo cáo tuần */
+(() => {
+  const dlg = $("#todayDlg"), body = $("#todayBody"), badge = $("#btnToday i");
+  const T = {d: null, review: null, showRev: false};
+  const ago = t => t ? relTime(t * 1000) : "";
+  const hm = t => new Date(t * 1000).toLocaleString("vi-VN", {hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit"});
+  function setBadge(n){ badge.hidden = !n; badge.textContent = n; }
+  async function load(){
+    try{ T.d = await getJ("/api/today"); }catch(e){ if (dlg.open) body.innerHTML = `<div class="muted">Lỗi: ${esc(e.message)}</div>`; return; }
+    setBadge(T.d.asks.length);
+    if (dlg.open && !body.contains(document.activeElement)) render();
+  }
+  function render(){
+    const d = T.d; if (!d) return;
+    const u = Object.entries(d.usage || {}).map(([k, v]) => `${esc(k)} ${v.used ?? "?"}%`).join(" · ");
+    const c = d.ctx || {};
+    let h = `<h5>Giao việc nhanh</h5>
+      <div class="qk"><input type="text" id="qkText" placeholder="vd: làm PROJ-123 … · cc-desk thêm nút … · api-service xem log lỗi"><select id="qkMode"><option value="acceptEdits">Sửa file</option><option value="plan">Lập kế hoạch</option><option value="default">Hỏi từng bước</option><option value="bypassPermissions">Tự làm hết (không hỏi)</option></select><input type="text" id="qkAt" placeholder="giờ (22:30)" style="width:92px"><button class="primary" id="qkGo">Giao</button></div>
+      <div class="muted">Tự chọn thư mục: tên chủ đề ghim → phiên đó; có mã ticket → phiên gần nhất có ticket (chưa có thì quick.tasks_dir); “làm PROJ-…” → quick.ticket_skill. Có giờ → hẹn chạy (giao tối, sáng có kết quả).</div>`;
+    h += `<h5>Chờ anh duyệt (${d.asks.length})</h5>` + (d.asks.length > 1 ? `<div class="qk"><button class="primary" id="allowAll">Cho phép tất cả (${d.asks.length})</button></div>` : "") + (d.asks.map(a => `<div class="it ask" data-rid="${esc(a.run_id)}" data-req="${esc(a.request_id)}">
+      <div class="nm"><b>${esc(a.project)} · ${esc(a.tool)}</b><span>${esc(a.summary)}</span>${a.allowed_before ? `<span>đã cho phép ${a.allowed_before} lần${a.denied_before ? ` · từ chối ${a.denied_before}` : ""}${a.suggest_always ? " → nên “Luôn”" : ""}</span>` : ""}</div>
+      <button data-d="allow">Cho phép</button>${a.has_rules ? `<button data-d="always" class="${a.suggest_always ? "hot" : ""}">Luôn</button>` : ""}<button data-d="deny">Từ chối</button><button data-open="${esc(a.session_id)}" title="Mở phiên">↗</button></div>`).join("") || `<div class="muted">Không có gì chờ.</div>`);
+    const runs = d.runs.filter(r => r.running);
+    h += `<h5>Đang chạy (${runs.length})</h5>` + (runs.map(r => `<div class="it"><div class="nm"><b>${esc(r.project)}${r.source === "worker" ? " · Kiro" : ""}</b><span>${esc(r.prompt)} · ${ago(r.started)}</span></div><button data-open="${esc(r.session_id)}">↗</button></div>`).join("") || `<div class="muted">Không có lượt nào đang chạy.</div>`);
+    const doneR = d.runs.filter(r => !r.running).slice(0, 5);
+    if (doneR.length) h += `<h5>Vừa xong (1 giờ)</h5>` + doneR.map(r => `<div class="it"><div class="nm"><b>${r.switched ? "↪" : r.error ? "❌" : "✓"} ${esc(r.project)}</b><span>${esc(r.prompt)} · ${r.switched ? "chuyển tài khoản, chạy tiếp ở lượt mới · " : ""}${ago(r.ended)}</span></div><button data-open="${esc(r.session_id)}">↗</button></div>`).join("");
+    h += `<h5>Theo dõi nền</h5>` + (d.watches.slice().reverse().map(w => `<div class="it"><div class="nm"><b>${({active: "⏳", done: "✅", fail: "❌", timeout: "⌛", stopped: "✕", ask: "🔐"})[w.status] || ""} ${esc(w.title)}</b><span>${esc(w.kind)} · ${w.status === "active" ? `kiểm tra ${w.checks} lần, hết hạn ${hm(w.until)}` : esc(w.woke || w.status)}</span></div>${w.status === "active" ? `<button data-wstop="${esc(w.id)}">✕</button>` : ""}</div>`).join("") || `<div class="muted">Chưa có. Claude tự đặt khi chờ build/deploy/Kiro (watch_start), xong sẽ báo + chạy tiếp phiên.</div>`);
+    if (d.queue.length) h += `<h5>Hẹn giờ</h5>` + d.queue.slice().reverse().map(x => `<div class="it"><div class="nm"><b>${x.status === "queued" ? "🕒 " + hm(x.at) : esc(x.status)} · ${esc(x.text)}</b><span>${esc(x.why)}</span></div>${x.status === "queued" ? `<button data-qstop="${esc(x.id)}">✕</button>` : ""}</div>`).join("");
+    h += `<h5>Hạn mức & ngữ cảnh</h5><div class="muted">${u || "—"}<br>7 ngày: ${c.calls} lượt gọi model · TB ${c.avg_k}k token ngữ cảnh/lượt · ${c.over150k_pct}% lượt >150k · nén ở ${c.lead_window_k}k · ${c.compacts} lần nén${(c.top || []).length ? "<br>Tốn nhất: " + c.top.slice(0, 3).map(t => `${esc(t.project.split("/").pop())} ${t.mtokens}M`).join(" · ") : ""}</div>`;
+    if (d.tomorrow) h += `<h5>Việc ngày mai (job tối)</h5><div class="muted">${esc(d.tomorrow)}</div>`;
+    h += `<h5>Phiên hôm nay</h5>` + (d.sessions.map(x => `<div class="it"><div class="nm"><b>${esc(x.title)}</b><span>${esc((x.cwd || "").replace(/^\/Users\/[^/]+/, "~"))} · ${relTime(x.mtime)}</span></div><button data-open="${esc(x.id)}">↗</button></div>`).join("") || `<div class="muted">—</div>`);
+    h += `<h5>Báo cáo tuần (tự học)</h5><div class="qk"><span class="muted" style="flex:1">${d.review ? esc(d.review.split("/").pop()) : "Chưa có — CN 20:00 tự viết"}</span><button id="revRun">Viết lại</button>${d.review ? `<button id="revShow">${T.showRev ? "Ẩn" : "Xem"}</button>` : ""}<button id="revAsk" title="Claude đọc báo cáo, đề xuất sửa skill / CLAUDE.md (không tự sửa)">Nhờ Claude đề xuất</button></div>${T.showRev && T.review ? `<pre>${esc(T.review)}</pre>` : ""}`;
+    body.innerHTML = h;
+  }
+  async function open(){ if (!dlg.open) dlg.showModal(); body.innerHTML = `<div class="muted">Đang tải…</div>`; await load(); render(); }
+  body.addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    try{
+      if (b.dataset.d){ const it = b.closest(".it"); b.disabled = true;
+        await postJ("/api/permission", {run_id: it.dataset.rid, request_id: it.dataset.req, decision: b.dataset.d, message: b.dataset.d === "deny" ? "Anh từ chối trên màn Hôm nay." : ""});
+        toast("Đã trả lời"); }
+      else if (b.dataset.open !== undefined){ if (b.dataset.open){ dlg.close(); openSession(b.dataset.open); if (MOB.matches) document.body.classList.remove("mlist"); } return; }
+      else if (b.id === "allowAll"){ b.disabled = true; let n = 0;
+        for (const a of T.d.asks){ try{ await postJ("/api/permission", {run_id: a.run_id, request_id: a.request_id, decision: "allow", message: ""}); n++; }catch{} }
+        toast(`Đã cho phép ${n} yêu cầu`); }
+      else if (b.dataset.wstop){ await postJ("/api/watch/stop", {id: b.dataset.wstop}); }
+      else if (b.dataset.qstop){ await postJ("/api/queue/cancel", {id: b.dataset.qstop}); }
+      else if (b.id === "qkGo"){ const text = $("#qkText").value.trim(); if (!text) return; b.disabled = true;
+        const r = await postJ("/api/quick", {text, mode: $("#qkMode").value, at: $("#qkAt").value.trim()});
+        toast(r.queued ? `Đã hẹn ${hm(r.at)} · ${r.why}` : `Đã giao · ${r.why}`);
+        if (!r.queued && r.session_id){ dlg.close(); loadSessions(); openSession(r.session_id); if (MOB.matches) document.body.classList.remove("mlist"); return; } }
+      else if (b.id === "revRun"){ b.disabled = true; const r = await postJ("/api/review/run", {}); toast(`${r.repeated} lỗi lặp · ${r.corrections} lần sửa`); T.review = (await getJ("/api/review")).text; T.showRev = true; }
+      else if (b.id === "revShow"){ T.showRev = !T.showRev; if (T.showRev && !T.review) T.review = (await getJ("/api/review")).text; }
+      else if (b.id === "revAsk"){ b.disabled = true; const r = await postJ("/api/review/ask", {}); toast("Claude đang đọc báo cáo…"); if (r.session_id){ dlg.close(); loadSessions(); openSession(r.session_id); } return; }
+    }catch(err){ toast("Lỗi: " + err.message); }
+    document.activeElement?.blur(); await load(); render();
+  });
+  body.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "qkText") $("#qkGo").click(); });
+  $("#btnToday").onclick = open; $("#todayClose").onclick = () => dlg.close();
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  setInterval(() => { if (!document.hidden) load(); }, 10000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { try{ if (e.data?.open && new URL(e.data.open, location.href).searchParams.get("today")) open(); }catch{} });
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("today")){ history.replaceState(null, "", "/"); open(); }
+  else if (MOB.matches && !qs.get("s") && (matchMedia("(display-mode: standalone)").matches || navigator.standalone)) open();
+  else load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "id": "01-pagination-offbyone",
+  "title": "Phân trang bị lệch: trang cuối mất phần tử",
+  "task": "Repo nhỏ có `pagination.py` với hàm `paginate(items, page, per_page)` (page đánh số từ 1) trả về dict {items, page, total_pages}. Hiện có bug: khi tổng số phần tử không chia hết cho per_page thì trang cuối bị mất (ví dụ 10 phần tử, per_page=3 thì trang 4 trả về rỗng thay vì phần tử cuối).\n\nViệc cần làm: sửa bug trong `pagination.py`. Giữ nguyên chữ ký hàm và định dạng kết quả; danh sách rỗng thì total_pages = 0; page vượt quá total_pages thì items rỗng; per_page <= 0 hoặc page < 1 vẫn ném ValueError.\n\nXong khi: `python3 -m unittest discover -s tests -q` pass và mọi trang (kể cả trang cuối) trả đúng phần tử. Không sửa thư mục tests/ hiện có ngoài việc thêm test của bạn nếu muốn.",
+  "role": "coder",
+  "verify": "python3 -m unittest discover -s tests -q",
+  "check": "python3 -m unittest discover -s grade_tests -q",
+  "allow_bash": ["python3 -m unittest", "python3 -m pytest"],
+  "timeout_s": 600,
+  "tags": ["bugfix", "easy"]
+}

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🧪 Eval · CC Desk</title>
+<style>
+:root{--bg:#f6f5f1;--panel:#fff;--line:#e4e2db;--text:#1f1e1b;--muted:#7a776f;--accent:#c4613f;--ok:#2f8a4c;--err:#b3261e;--warn:#b7791f}
+@media (prefers-color-scheme: dark){:root{--bg:#1a1a19;--panel:#222221;--line:#353532;--text:#ecebe6;--muted:#9b998f;--accent:#d97757;--ok:#5cc27a;--err:#f2b8b5;--warn:#e3b341}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:2}
+header b{font-size:16px}.grow{flex:1}.muted{color:var(--muted)}
+button{font:inherit;padding:5px 11px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button.danger{color:var(--err)}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--text);width:100%}
+input[type=checkbox]{width:auto}
+main{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:14px;padding:14px;max-width:1500px;margin:auto}
+@media (max-width:820px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:14px}
+.run{cursor:pointer;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.run.on{border-color:var(--accent)}.run .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.st{font-size:12px;font-weight:600;text-transform:uppercase}.st.running{color:var(--accent)}.st.done{color:var(--ok)}.st.stopped{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.good{color:var(--ok);font-weight:600}.bad{color:var(--err);font-weight:600}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:320px;overflow:auto;font:12px/1.45 ui-monospace,Menlo,monospace;margin:6px 0}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}
+label{font-size:12px;color:var(--muted);display:block;margin:6px 0 2px}
+.cs{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:7px;padding:4px 8px}
+.cs label{display:flex;gap:6px;align-items:center;color:var(--text);font-size:13px;margin:2px 0}
+details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
+</style></head><body>
+<header><b>🧪 Eval</b><span class="muted" id="sum"></span><span class="grow"></span><a href="/" class="muted">← CC Desk</a></header>
+<main>
+ <section>
+  <div class="card"><h3>Chạy lượt eval mới</h3>
+   <label>Nhãn</label><input id="elabel" placeholder="vd: prompt v2" spellcheck="false">
+   <label>Model (trống = mặc định)</label><input id="emodel" spellcheck="false">
+   <label>Case <a href="#" id="eall" class="muted">chọn tất cả / bỏ hết</a></label><div class="cs" id="ecases"></div>
+   <div class="row"><button class="primary" id="ego">▶ Chạy</button><span class="muted" id="eerr"></span></div>
+  </div>
+  <div class="card"><h3>Các lượt <span class="muted" style="font-weight:400">(tích 2 ô để so sánh)</span></h3><div id="runs" class="muted">Đang tải…</div>
+   <div class="row"><button id="ecmp" disabled>⚖ So sánh 2 lượt</button></div></div>
+ </section>
+ <section id="detail"><div class="card muted">Chọn một lượt bên trái.</div></section>
+</main>
+<script>
+const TOKEN = "__TOKEN__";
+const H = {"X-Token": TOKEN, "Content-Type": "application/json"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const STATE = {running: "đang chạy", done: "xong", stopped: "đã dừng"};
+let SEL = new URLSearchParams(location.search).get("id") || "", CMP = [], CASES = [], formReady = false, RUNNING = null;
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: H, body: JSON.stringify(body)} : {headers: H});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error || r.status);
+  return j;
+}
+const ago = t => { const s = Math.round(Date.now() / 1000 - t); return s < 60 ? s + "s" : s < 3600 ? Math.round(s / 60) + "p" : Math.round(s / 3600) + "h"; };
+const dur = s => s < 60 ? Math.round(s) + "s" : Math.floor(s / 60) + "p" + String(Math.round(s % 60)).padStart(2, "0");
+const tk = n => n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n ?? 0);
+const diff = (v, unit = "", goodIfPositive = false) => { // v = b - a
+  if (!v) return `<span class="muted">0</span>`;
+  const good = goodIfPositive ? v > 0 : v < 0;
+  return `<span class="${good ? "good" : "bad"}">${v > 0 ? "+" : ""}${unit === "k" ? tk(v) : v}</span>`;
+};
+
+$("#eall").onclick = e => { e.preventDefault(); const bs = [...document.querySelectorAll("[data-c]")]; const on = bs.some(b => !b.checked); bs.forEach(b => b.checked = on); };
+$("#ego").onclick = async () => {
+  $("#eerr").textContent = "";
+  const cases = [...document.querySelectorAll("[data-c]:checked")].map(b => b.dataset.c);
+  if (!cases.length) { $("#eerr").textContent = "⚠ Chọn ít nhất 1 case"; return; }
+  try {
+    const all = cases.length === CASES.length;
+    const r = await api("/api/evals/run", {label: $("#elabel").value.trim(), model: $("#emodel").value.trim(), ...(all ? {} : {cases})});
+    SEL = r.run_id; CMP = []; await refresh();
+  } catch (e) { $("#eerr").textContent = "⚠ " + e.message; }
+};
+$("#ecmp").onclick = () => showCompare();
+
+async function refresh() {
+  const d = await api("/api/evals");
+  RUNNING = d.running;
+  if (!formReady || CASES.length !== d.cases.length) {
+    CASES = d.cases; formReady = true;
+    $("#ecases").innerHTML = CASES.length ? CASES.map(c => `<label><input type="checkbox" data-c="${esc(c.id)}" checked>${esc(c.id)} <span class="muted">${esc(c.title || "")}${(c.tags || []).length ? " · " + esc(c.tags.join(",")) : ""}</span></label>`).join("") : `<span class="muted">Chưa có case.</span>`;
+  }
+  $("#ego").disabled = !!RUNNING;
+  $("#sum").textContent = RUNNING ? "đang chạy 1 lượt" : `${d.runs.length} lượt`;
+  $("#runs").innerHTML = d.runs.length ? `<table>${d.runs.map(r => { const s = r.summary || {};
+    return `<tr class="run ${r.run_id === SEL ? "on" : ""}" data-id="${esc(r.run_id)}" style="cursor:pointer">
+     <td style="width:20px"><input type="checkbox" data-cmp="${esc(r.run_id)}" ${CMP.includes(r.run_id) ? "checked" : ""}></td>
+     <td><b>${esc(r.label || r.run_id)}</b> <span class="st ${r.state}">${STATE[r.state] || r.state}</span>
+      <div class="muted" style="font-size:12px">${esc(r.model || "mặc định")} · ${r.started ? ago(r.started) + " trước" : ""}</div></td>
+     <td class="n"><b class="${s.total && s.passed === s.total ? "good" : ""}">${s.passed ?? 0}/${s.total ?? 0}</b>
+      <div class="muted" style="font-size:12px">${tk((s.tokens_in || 0) + (s.tokens_out || 0))} tok · ${s.asks ?? 0} hỏi · ${dur(s.duration_s || 0)}</div></td></tr>`; }).join("")}</table>` : "Chưa có lượt nào.";
+  document.querySelectorAll("tr.run").forEach(e => e.onclick = ev => { if (ev.target.dataset.cmp) return; SEL = e.dataset.id; history.replaceState(null, "", "?id=" + SEL); refresh(); });
+  document.querySelectorAll("[data-cmp]").forEach(b => b.onchange = () => {
+    CMP = CMP.filter(x => x !== b.dataset.cmp); if (b.checked) CMP.push(b.dataset.cmp); CMP = CMP.slice(-2);
+    document.querySelectorAll("[data-cmp]").forEach(x => x.checked = CMP.includes(x.dataset.cmp)); $("#ecmp").disabled = CMP.length !== 2;
+  });
+  $("#ecmp").disabled = CMP.length !== 2;
+  if (SEL && !window.comparing) await renderDetail();
+}
+
+async function renderDetail() {
+  let r;
+  try { r = await api("/api/evals/" + encodeURIComponent(SEL)); } catch (e) { $("#detail").innerHTML = `<div class="card">⚠ ${esc(e.message)}</div>`; return; }
+  const open = new Set([...document.querySelectorAll("#detail details[open]")].map(e => e.dataset.k));
+  const s = r.summary || {};
+  $("#detail").innerHTML = `<div class="card"><div class="row" style="margin:0"><b style="font-size:16px">${esc(r.label || r.run_id)}</b>
+     <span class="st ${r.state}">${STATE[r.state] || r.state}</span><span class="grow"></span>
+     ${r.state === "running" ? `<button class="danger" id="estop">⏹ Dừng</button>` : ""}</div>
+    <div class="muted" style="font-size:12.5px">${esc(r.run_id)} · model ${esc(r.model || "mặc định")} · <b>${s.passed ?? 0}/${s.total ?? 0}</b> pass · ${tk(s.tokens_in || 0)} vào / ${tk(s.tokens_out || 0)} ra · ${s.asks ?? 0} lần hỏi · ${dur(s.duration_s || 0)}</div>
+    <table style="margin-top:8px"><tr><th></th><th>Case</th><th class="n">Token</th><th class="n">Lượt</th><th class="n">Hỏi (ok/từ chối)</th><th class="n">Thời gian</th></tr>
+    ${r.cases.map(c => `<tr><td>${c.pass ? "✅" : "❌"}</td><td>${esc(c.id)}<div class="muted" style="font-size:12px">${esc(c.title)}${c.error ? ` · <span class="bad">${esc(c.error)}</span>` : ""}</div>
+      <details data-k="${esc(c.id)}" ${open.has(c.id) ? "open" : ""}><summary>check${c.verify_ok === false ? " · verify lỗi" : ""}</summary><pre>${esc(c.check_tail || "(trống)")}</pre></details></td>
+      <td class="n">${tk(c.tokens_in + c.tokens_out)}</td><td class="n">${c.turns}</td><td class="n">${c.asks} (${c.auto_allowed}/${c.denied})</td><td class="n">${dur(c.duration_s)}</td></tr>`).join("")}</table></div>`;
+  if ($("#estop")) $("#estop").onclick = async () => { try { await api("/api/evals/" + encodeURIComponent(r.run_id) + "/stop", {}); } catch (e) { alert(e.message); } refresh(); };
+}
+
+async function showCompare() {
+  if (CMP.length !== 2) return;
+  const [a, b] = CMP;
+  window.comparing = true;
+  try {
+    const c = await api(`/api/evals/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
+    const t = c.totals, p = v => v === null || v === undefined ? "—" : v ? "✅" : "❌";
+    $("#detail").innerHTML = `<div class="card"><div class="row" style="margin:0"><b style="font-size:16px">So sánh</b><span class="grow"></span><button id="eback">← Về chi tiết</button></div>
+     <div class="muted" style="font-size:12.5px">A = ${esc(c.label_a || a)} · B = ${esc(c.label_b || b)} · chênh lệch tính B − A</div>
+     <table style="margin-top:8px"><tr><th>Case</th><th>Pass A</th><th>Pass B</th><th class="n">Token A</th><th class="n">Token B</th><th class="n">Hỏi A</th><th class="n">Hỏi B</th></tr>
+     ${c.cases.map(x => { const reg = x.pass_a && x.pass_b === false, fix = x.pass_a === false && x.pass_b;
+       const cls = (a, b) => a == null || b == null || a === b ? "" : b < a ? "good" : "bad";
+       return `<tr><td>${esc(x.id)}<div class="muted" style="font-size:12px">${esc(x.title)}</div></td><td>${p(x.pass_a)}</td>
+       <td class="${reg ? "bad" : fix ? "good" : ""}">${p(x.pass_b)}</td><td class="n">${x.tokens_a == null ? "—" : tk(x.tokens_a)}</td>
+       <td class="n ${cls(x.tokens_a, x.tokens_b)}">${x.tokens_b == null ? "—" : tk(x.tokens_b)}</td><td class="n">${x.asks_a ?? "—"}</td><td class="n ${cls(x.asks_a, x.asks_b)}">${x.asks_b ?? "—"}</td></tr>`; }).join("")}
+     <tr><th>Tổng</th><th class="n">${t.passed_a}</th><th class="n">${t.passed_b} (${diff(t.passed_diff, "", true)})</th><th class="n">${tk(t.tokens_a)}</th><th class="n">${tk(t.tokens_b)} (${diff(t.tokens_diff, "k")})</th><th class="n">${t.asks_a}</th><th class="n">${t.asks_b} (${diff(t.asks_diff)})</th></tr></table></div>`;
+    $("#eback").onclick = () => { window.comparing = false; refresh(); };
+  } catch (e) { window.comparing = false; $("#detail").innerHTML = `<div class="card">⚠ ${esc(e.message)}</div>`; }
+}
+refresh().catch(e => $("#runs").textContent = "⚠ " + e.message);
+setInterval(() => { if (!document.hidden && RUNNING && !window.comparing) refresh().catch(() => {}); }, 10000);
+</script></body></html>

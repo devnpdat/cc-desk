@@ -1,0 +1,12 @@
+{
+  "providers": {
+    "gemini": { "type": "gemini", "api_key": "", "api_key_env": "GEMINI_API_KEY" },
+    "9router": { "type": "openai", "base_url": "http://localhost:20128/v1", "api_key": "" }
+  },
+  "tasks": {
+    "text": { "provider": "9router", "model": "<model Hermes trong 9router>" },
+    "stt": { "provider": "gemini", "model": "gemini-flash-latest" },
+    "tts": { "provider": "gemini", "model": "gemini-3.1-flash-tts-preview", "voice": "Kore" }
+  },
+  "allowed_tools": ["Bash(git:*)", "Bash(dotnet build:*)", "Bash(dotnet test:*)"]
+}

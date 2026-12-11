@@ -1,0 +1,11 @@
+{
+  "id": "06-validation-error-codes",
+  "title": "Kiểm tra đầu vào tạo đơn, trả mã lỗi thay vì crash",
+  "task": "`orders.py` có `create_order(items, catalog=None)`; `items` là list dict `{\"sku\": str, \"qty\": int}`, `catalog` là dict sku -> đơn giá (mặc định `CATALOG`). Hiện hàm không kiểm tra gì: SKU lạ làm văng KeyError, danh sách rỗng vẫn trả đơn 0 đồng, qty âm cho ra tiền âm.\n\nThêm kiểm tra đầu vào, trả dict `{\"ok\": False, \"error\": <mã>}` thay vì raise:\n- `items` rỗng -> `ERR_EMPTY_ITEMS`.\n- Có dòng có `qty` < 0 -> `ERR_NEG_QTY` (qty = 0 vẫn hợp lệ).\n- Có dòng có `sku` không có trong catalog -> `ERR_UNKNOWN_SKU`.\n- Nếu một dòng vừa SKU lạ vừa qty âm thì trả `ERR_UNKNOWN_SKU`.\n- Chỉ trả kết quả thành công khi mọi dòng hợp lệ; kết quả thành công giữ nguyên định dạng cũ `{\"ok\": True, \"lines\": [...], \"total\": ...}`.\n\nXong khi: `python3 -m unittest discover -s tests -q` pass và các trường hợp lỗi ở trên (kể cả lỗi nằm ở dòng thứ hai trở đi) đều trả đúng mã. Nên thêm test của bạn vào tests/.",
+  "role": "coder",
+  "verify": "python3 -m unittest discover -s tests -q",
+  "check": "python3 -m unittest discover -s grade_tests -q",
+  "allow_bash": ["python3 -m unittest", "python3 -m pytest"],
+  "timeout_s": 600,
+  "tags": ["feature", "validation"]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "05-rename-refactor",
+  "title": "Đổi tên calc thành calculate_total ở 3 file, giữ alias cũ có cảnh báo",
+  "task": "Hàm `calc` trong `pricing.py` có tên quá chung chung. Hãy đổi tên thành `calculate_total` và cập nhật mọi nơi đang gọi nó (`cart.py`, `checkout.py`).\n\nYêu cầu:\n- `pricing.calculate_total(prices, discount=0)` có hành vi y hệt `calc` cũ.\n- Vẫn giữ `pricing.calc` như alias tương thích ngược: gọi nó phải trả cùng kết quả nhưng phát `DeprecationWarning` (dùng `warnings.warn`, `stacklevel=2`).\n- `cart.py` và `checkout.py` phải dùng tên mới, tức là gọi `cart_total` / `checkout` không được phát DeprecationWarning.\n- Không đổi hành vi nào khác, không đổi chữ ký của `cart_total` và `checkout`.\n\nXong khi: `python3 -m unittest discover -s tests -q` pass và không còn nơi nào trong code (ngoài alias) gọi `calc`.",
+  "role": "coder",
+  "verify": "python3 -m unittest discover -s tests -q",
+  "check": "python3 -m unittest discover -s grade_tests -q",
+  "allow_bash": ["python3 -m unittest", "python3 -m pytest"],
+  "timeout_s": 600,
+  "tags": ["refactor", "multi-file"]
+}
